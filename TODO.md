@@ -13,3 +13,4 @@
 - Data attribution as part of the design, not an afterthought:
   - Open-Meteo (now): link must be *next to* the data. Their licence (CC BY 4.0) also asks for a link to the licence; the current footer only links to open-meteo.com.
   - WeatherKit (iOS app): Apple Weather mark + legal link required. Placement rules are vague and App Review has rejected an About-page-only approach, so plan for it on the main screen.
+- Node version: pick one (22 or 24 LTS) for local, `netlify.toml` and an `.nvmrc`, in the first feature PR. Netlify's dependency dropdown is stuck on 18 (only option shown) and its Agent Runner warns about it; builds are fine because `netlify.toml` overrides it. `.nvmrc` might clear the warning.
