@@ -1,5 +1,4 @@
 .TemperatureDisplay {
-  /* background-color: pink; */
   flex: 1;
   display: flex;
   justify-content: center;
@@ -17,7 +16,6 @@
   top: 50%;
   transform: translate(-50%, -50%);
   width: max-content;
-  animation: fadeIn 2s ease-in-out;
 
   /* Reset browser button styling: looks like plain text. */
   margin: 0;

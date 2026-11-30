@@ -76,7 +76,7 @@ export default function LocationCard({ location }: Props) {
         />
       )}
       <div className={styles.LocationCard__suninfo}>
-        <div className={styles.LocationCard__sunrise}>
+        <div>
           <Sunrise />{" "}
           {weather ? (
             <DateTimeDisplay
@@ -87,7 +87,7 @@ export default function LocationCard({ location }: Props) {
             placeholder
           )}
         </div>
-        <div className={styles.LocationCard__sunset}>
+        <div>
           <Sunset />{" "}
           {weather ? (
             <DateTimeDisplay

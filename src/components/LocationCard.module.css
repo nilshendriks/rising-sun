@@ -35,11 +35,6 @@
   color: var(--color-text-red, red);
 }
 
-.LocationCard__sunrise {
-}
-.LocationCard__sunset {
-}
-
 @keyframes locationMoveIn {
   from {
     opacity: 0;

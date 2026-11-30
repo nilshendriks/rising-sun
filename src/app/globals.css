@@ -58,10 +58,6 @@ a {
   overflow: hidden;
 }
 
-/* #sky * { */
-/*   margin: 0; */
-/* } */
-
 #sun,
 #fake-sun {
   left: calc(50% - 25vmin);
@@ -124,5 +120,4 @@ a {
 #sun svg circle {
   fill: var(--color-sun, red);
   fill: color(display-p3 1 0 0.07);
-  /* fill: oklch(0.58 0.52 29); */
 }
