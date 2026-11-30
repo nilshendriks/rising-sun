@@ -38,14 +38,30 @@ temperature and back. Temperatures are shown as whole degrees.
 
 ---
 
+## Step 0 — Pin the Node.js version
+
+- Use Node.js **24** (current LTS) everywhere:
+  - add `.nvmrc` containing `24`
+  - `netlify.toml`: `NODE_VERSION = "24"`
+  - `package.json`: `"engines": { "node": ">=24" }`
+- Check the local version with `node -v`. If it's not 24, stop and
+  tell the owner rather than working around it.
+- Done when: `npm ci` (or `npm install`), `npm run build` and
+  `npm run dev` work on Node 24. The Netlify preview for this branch
+  builds on Node 24 (check the deploy log).
+
 ## Step 1 — Whole-degree formatting
 
 - Add `src/lib/format.ts` with
   `formatTemperature(value: number): string`, using
   `Intl.NumberFormat("en-US", { maximumFractionDigits: 0,
   signDisplay: "negative" })`, so -0.4 shows as `0`, not `-0`.
-- Use it in `TemperatureDisplay`. Keep the current markup and look
-  (including the separate `°` span); only the number changes.
+- Use it in `TemperatureDisplay`. Keep the current markup and look;
+  only the number changes, plus one fix: remove the literal space
+  between `{temperature}` and the `°` span in the JSX, so it reads
+  `10°`, not `10 °`. Keep the span (lighter weight for `°`). If the
+  `°` then touches the number visually, add a small `margin-left` on
+  the span rather than a space.
 - Done when: the card shows a whole number. Check a few values in
   the browser console or a quick script: `9.5 → 10`, `9.4 → 9`,
   `-0.4 → 0`, `-2.5 → -3`.
