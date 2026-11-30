@@ -1,0 +1,49 @@
+.SearchResults__list {
+  list-style: none;
+}
+
+.SearchResults__item + .SearchResults__item {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.SearchResults__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.75rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.SearchResults__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.SearchResults__name {
+  font-weight: 750;
+}
+
+.SearchResults__details {
+  color: var(--color-text-red, red);
+}
+
+.SearchResults__message {
+  padding: 1rem 0;
+  opacity: 0.6;
+}
+
+.SearchResults__credit {
+  padding-top: 1rem;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}

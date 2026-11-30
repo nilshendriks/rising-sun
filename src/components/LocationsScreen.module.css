@@ -1,0 +1,16 @@
+/* 44px high, so the title lines up with the ••• button. */
+.LocationsScreen__header {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 1rem;
+}
+
+/* Like the city names on the cards, but larger. */
+.LocationsScreen__title {
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}

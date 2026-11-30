@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import DataCredit from "@/components/DataCredit";
-import LocationsList from "@/components/LocationsList";
-import UnitMenu from "@/components/UnitMenu";
+import LocationsScreen from "@/components/LocationsScreen";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -11,11 +10,7 @@ export const metadata: Metadata = {
 export default function LocationsPage() {
   return (
     <main className={styles.main}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Locations</h1>
-        <UnitMenu />
-      </header>
-      <LocationsList />
+      <LocationsScreen />
       <DataCredit className={styles.credit} />
     </main>
   );
