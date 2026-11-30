@@ -7,4 +7,5 @@ export interface Place {
   lat: number;
   lon: number;
   timeZone: string; // IANA
+  population?: number; // for ranking results; not kept when added
 }

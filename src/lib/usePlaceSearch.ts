@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Place } from "@/lib/geocoding/types";
+import { rankPlaces } from "@/lib/rankPlaces";
 
 const DEBOUNCE_MS = 250;
 const MIN_QUERY_LENGTH = 2;
@@ -13,7 +14,8 @@ export type PlaceSearch =
   | { status: "error" };
 
 // Searches places via /api/geocode, debounced; stale requests are
-// aborted, so results always belong to the current query.
+// aborted, so results always belong to the current query. Results are
+// ranked for this device (rankPlaces).
 export function usePlaceSearch(query: string): PlaceSearch {
   const trimmed = query.trim();
   const [response, setResponse] = useState<{
@@ -33,7 +35,11 @@ export function usePlaceSearch(query: string): PlaceSearch {
         );
         if (!res.ok) throw new Error(`Search failed: ${res.status}`);
         const data: { results: Place[] } = await res.json();
-        setResponse({ query: trimmed, results: data.results });
+        const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        setResponse({
+          query: trimmed,
+          results: rankPlaces(data.results, deviceTimeZone),
+        });
       } catch (err) {
         if (controller.signal.aborted) return; // a newer query took over
         console.error("Place search failed:", err);

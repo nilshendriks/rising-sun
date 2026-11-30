@@ -78,7 +78,9 @@ export default function LocationsScreen() {
           place={preview}
           added={addedIds.includes(preview.id)}
           onAdd={() => {
-            addLocation({ ...preview, kind: "place" });
+            const { population, ...place } = preview;
+            void population; // only for ranking search results
+            addLocation({ ...place, kind: "place" });
             setQuery(""); // back to the list, new row at the bottom
           }}
           onClose={() => setPreview(null)}
