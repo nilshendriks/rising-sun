@@ -1,9 +1,10 @@
 # TODO (owner only — manual tasks, not for agents)
 
 - [x] Regenerate the old weatherapi.com API key (done; no account delete option found)
-- [ ] Check Netlify: branch deploys on for `modernise`, so it gets a preview
-- [ ] Review the preview, then merge `modernise` into `main`
-- [ ] Decide and list the next features (see "Next" in SPEC.md)
+- [x] Netlify deploy previews work for PRs
+- [x] Modernisation merged into `main`
+- [ ] Temperature PR: test tap-to-flip and the flip animation on a real phone via the Netlify preview URL; check the deploy log says Node 24
+- [ ] Decide and list the next features (after temperature display: add/remove place cards, ...)
 - [ ] Later: get an Apple Developer Program membership for the iOS app
 
 ## To discuss (before speccing features)

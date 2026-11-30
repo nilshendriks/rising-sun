@@ -12,6 +12,7 @@
   --color-sun: var(--color-jp-red-2-oklch-pop);
 
   --color-backgroud-primary: var(--color-white);
+  --color-text-red: var(--color-jp-red-2-aa);
 
   --font-mono:
     ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono",
@@ -56,10 +57,6 @@ a {
   background-color: var(--color-backgroud-primary);
   overflow: hidden;
 }
-
-/* #sky * { */
-/*   margin: 0; */
-/* } */
 
 #sun,
 #fake-sun {
@@ -107,6 +104,8 @@ a {
 @media (prefers-color-scheme: dark) {
   :root {
     --color-backgroud-primary: var(--color-black);
+    /* Lighter red for text on black: 7.1:1 (#ec0018 is only 4.6:1). */
+    --color-text-red: #ff5f6d;
   }
 
   html {
@@ -121,5 +120,4 @@ a {
 #sun svg circle {
   fill: var(--color-sun, red);
   fill: color(display-p3 1 0 0.07);
-  /* fill: oklch(0.58 0.52 29); */
 }

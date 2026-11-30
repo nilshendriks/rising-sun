@@ -1,24 +1,78 @@
 .TemperatureDisplay {
-  /* background-color: pink; */
   flex: 1;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.TemperatureDisplay__temperature {
-  font-size: clamp(64px, 20vmin, 150px);
-  font-weight: 900;
-  margin: 0;
-  text-align: center;
+/* The tap target (a <button>). Shrink-wraps the number and centres it on
+   the shared sun. The label is positioned against this box, so it never
+   moves the number. */
+.TemperatureDisplay__block {
+  --number-size: clamp(64px, 20vmin, 150px);
+  --label-size: clamp(14px, 3.5vmin, 20px);
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  animation: fadeIn 2s ease-in-out;
-  width: 100%;
+  width: max-content;
+
+  /* Reset browser button styling: looks like plain text. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Focus ring around label and number together. currentColor blends with
+   the sun like the text, so it stays readable on it. */
+.TemperatureDisplay__block:focus-visible {
+  outline: none;
+}
+
+.TemperatureDisplay__block:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: calc(-1.5 * var(--label-size) - 6px);
+  right: -10px;
+  bottom: -6px;
+  left: -10px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+}
+
+/* The part that rotates during a flip: label and number together. The
+   label is positioned against this box. */
+.TemperatureDisplay__face {
+  display: block;
+  position: relative;
+}
+
+.TemperatureDisplay__temperature {
+  display: block;
+  font-size: var(--number-size);
+  font-weight: 900;
+  line-height: 1;
 }
 
 .TemperatureDisplay__temperature .degree {
   font-weight: normal;
+}
+
+/* Sits just above the number, left-aligned with its first digit. The
+   padding makes up for the digits' side bearing (scales with the number). */
+.TemperatureDisplay__label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding-left: calc(var(--number-size) * 0.05);
+  font-size: var(--label-size);
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
 }

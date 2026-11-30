@@ -1,4 +1,3 @@
 .DateTimeDisplay {
-  /* color: var(--color-japanese-red, red); */
-  color: var(--color-jp-red-2-aa, red);
+  color: var(--color-text-red, red);
 }

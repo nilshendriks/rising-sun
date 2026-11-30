@@ -8,11 +8,13 @@ an iPhone home screen.
 This web app is a **prototype** for a later native iOS app. Favour
 simple and clear over clever or "production-grade".
 
-> The app is being modernised. Work through `SPEC.md` step by step;
-> it is the source of truth for planned changes.
+> Planned work lives in `SPEC.md`. Work through it step by step; it is
+> the source of truth for the current change. Finished specs are
+> archived in `docs/specs/` for reference only.
 
 ## Stack
 
+- Node.js 24 (`.nvmrc`, `engines` in `package.json`, `netlify.toml`)
 - Next.js (App Router) + React + TypeScript (strict)
 - Plain CSS Modules, one `.module.css` next to each component
 - Icons: `react-feather`
@@ -23,6 +25,7 @@ simple and clear over clever or "production-grade".
 - `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
 - `src/app/api/weather/` — our weather route, the only thing the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
+- `src/lib/format.ts` — display formatting (whole-degree temperatures)
 - `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
 - `src/components/` — UI components
 - `public/` — static assets, service worker
@@ -67,5 +70,9 @@ simple and clear over clever or "production-grade".
 - When code and this file disagree, flag it rather than silently
   following either one.
 - Delete dead code instead of commenting it out.
+- Small dead code (empty CSS rules, unused imports, commented-out code)
+  in files the current step already touches: remove it in that step and
+  mention it in the commit message. Dead code in other files: report
+  it, don't fix it.
 - `TODO.md` is the owner's personal list of manual tasks. Don't act
   on it or edit it.
