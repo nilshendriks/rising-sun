@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Place } from "@/lib/geocoding/types";
 
 const DEBOUNCE_MS = 250;
-export const MIN_QUERY_LENGTH = 2;
+const MIN_QUERY_LENGTH = 2;
 
 export type PlaceSearch =
   | { status: "idle" } // query too short: show the list

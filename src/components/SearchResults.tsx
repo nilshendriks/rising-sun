@@ -12,7 +12,7 @@ interface Props {
 }
 
 // "Limburg, The Netherlands"; either part may be missing.
-export function placeDetails(place: Place): string {
+function placeDetails(place: Place): string {
   return [place.region, place.country].filter(Boolean).join(", ");
 }
 
