@@ -52,6 +52,7 @@ export default function LocationCard({ location }: Props) {
             preferences.unit === "C" ? weather.feelsLikeC : weather.feelsLikeF
           }
           actual={preferences.unit === "C" ? weather.tempC : weather.tempF}
+          unit={preferences.unit}
         />
       )}
       <div className={styles.LocationCard__suninfo}>

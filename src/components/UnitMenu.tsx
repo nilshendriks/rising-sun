@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Check, MoreHorizontal } from "react-feather";
 import type { Unit } from "@/lib/preferences";
-import { usePreferences } from "@/lib/usePreferences";
+import { setUnitPreference, usePreferences } from "@/lib/usePreferences";
 import styles from "./UnitMenu.module.css";
 
 const MENU_ID = "unit-menu";
@@ -20,7 +20,7 @@ export default function UnitMenu() {
   const menuRef = useRef<HTMLDivElement>(null);
 
   function choose(unit: Unit) {
-    void unit; // stored in the next step
+    setUnitPreference(unit);
     menuRef.current?.hidePopover();
   }
 

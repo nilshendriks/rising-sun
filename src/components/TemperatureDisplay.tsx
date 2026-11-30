@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { formatTemperature } from "@/lib/format";
+import { formatTemperature, temperatureLabel } from "@/lib/format";
+import type { Unit } from "@/lib/preferences";
 import styles from "./TemperatureDisplay.module.css";
 
 // Each half of the flip (0° → 90°, then 90° → 0°); about 400 ms in total.
@@ -11,19 +12,21 @@ const HALF_FLIP_MS = 200;
 interface Props {
   feelsLike: number; // in the preferred unit
   actual: number; // in the preferred unit
+  unit: Unit;
 }
 
-export default function TemperatureDisplay({ feelsLike, actual }: Props) {
+export default function TemperatureDisplay({ feelsLike, actual, unit }: Props) {
   const [showActual, setShowActual] = useState(false);
   const faceRef = useRef<HTMLSpanElement>(null);
   const flipping = useRef(false);
 
-  const value = formatTemperature(showActual ? actual : feelsLike);
+  const shown = showActual ? actual : feelsLike;
+  const value = formatTemperature(shown);
   const label = showActual ? "actual" : "feels like";
-  const degrees = value === "1" || value === "-1" ? "degree" : "degrees";
+  const spoken = temperatureLabel(shown, unit); // "7 degrees Celsius"
   const ariaLabel = showActual
-    ? `Actual ${value} ${degrees}. Show feels-like temperature.`
-    : `Feels like ${value} ${degrees}. Show actual temperature.`;
+    ? `Actual ${spoken}. Show feels-like temperature.`
+    : `Feels like ${spoken}. Show actual temperature.`;
 
   async function flip() {
     const face = faceRef.current;
