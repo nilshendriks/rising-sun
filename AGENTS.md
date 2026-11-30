@@ -68,5 +68,9 @@ simple and clear over clever or "production-grade".
 - When code and this file disagree, flag it rather than silently
   following either one.
 - Delete dead code instead of commenting it out.
+- Small dead code (empty CSS rules, unused imports, commented-out code)
+  in files the current step already touches: remove it in that step and
+  mention it in the commit message. Dead code in other files: report
+  it, don't fix it.
 - `TODO.md` is the owner's personal list of manual tasks. Don't act
   on it or edit it.

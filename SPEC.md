@@ -161,6 +161,12 @@ weight 300 and `#ec0018` on black is only about 4.6:1 contrast.
 
 ## Step 5 — Verify
 
+- One-off cleanup first, in its own commit: remove all commented-out
+  CSS (the leftover Next.js template block in `page.module.css`,
+  `#sky *` and the commented `fill` in `globals.css`, and similar), and
+  empty rules such as `.LocationCard__sunrise {}` /
+  `.LocationCard__sunset {}`. No visual change.
+
 - `npm run build`, `npm run lint` and `npm run format` are clean.
 - Both cards: feels-like shown on load with label; tap flips to actual
   and back; per card only; whole degrees everywhere.
