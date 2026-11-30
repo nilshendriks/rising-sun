@@ -76,12 +76,61 @@ temperature and back. Temperatures are shown as whole degrees.
   values from `weather` based on `location.unit`. Drop the old
   `temp_c` / `temp_f` / `unit` props.
 - Show `feelsLike` as the big number, with a small label `feels like`
-  directly under it.
+  directly under it. (Superseded by step 2.1: label above, left-aligned.)
 - The label is part of the temperature block, so it gets the same
   blend-mode treatment as the number and stays readable on the sun.
   Size about `clamp(14px, 3.5vmin, 20px)`, same font, normal weight.
 - Check it while the sun pulses (scale 1.5) and in dark mode: label
   and number must stay readable throughout.
+
+## Step 2.1 — Label above the number, left-aligned
+
+Design decision after seeing step 2: "feels like" / "7°" reads as one
+phrase top to bottom, and a left-aligned label looks like a caption
+attached to the number.
+
+- Move the label **above** the number.
+- Left-align the label with the **left edge of the number** (not
+  centred). Big bold digits have side bearing, so nudge the label a few
+  pixels (e.g. `padding-left`) until it lines up optically with the
+  digit. Check with `7°`, `12°` and `-3°`.
+- The **number stays exactly where it is now** (centred on the sun).
+  Only the label moves, so don't let the label shift the number down,
+  e.g. position it relative to the number instead of stacking it in the
+  flow.
+- Steps 3 and 4 use this layout for both labels (`feels like` and
+  `actual`).
+- Check again while the sun pulses and in dark mode.
+
+## Step 2.2 — Heavier label
+
+The label looks thin and faint next to the heavy number on a phone.
+
+- `.TemperatureDisplay__label`: `font-weight: 500` (was `normal`).
+  Size unchanged.
+- Re-check the optical left alignment from step 2.1; a heavier weight
+  can shift it slightly.
+
+## Step 2.3 — Readable red text in dark mode
+
+The red date/time under the city name is hard to read on black: it's
+weight 300 and `#ec0018` on black is only about 4.6:1 contrast.
+
+- Add one text-colour variable in `globals.css`, e.g.
+  `--color-text-red`:
+  - light mode: `var(--color-jp-red-2-aa)` (unchanged look)
+  - dark mode (inside the existing `prefers-color-scheme: dark`
+    block): a lighter red, starting point `#ff5a67` (about 7:1 on
+    black). Adjust if needed, but keep it clearly red and at least
+    7:1 on `#000`.
+- Use that variable for all red text: `DateTimeDisplay.module.css`
+  and `.LocationCard__suninfo div` in `LocationCard.module.css`.
+  Sun-time icons follow automatically (they use `currentColor`).
+- `.LocationCard__time`: `font-weight: 400` (was `300`), in both
+  modes.
+- Don't change the sun's own red.
+- Check light mode looks the same apart from the date weight, and dark
+  mode date and sun times are clearly readable.
 
 ## Step 3 — Tap to flip (no animation yet)
 
