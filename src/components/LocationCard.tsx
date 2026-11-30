@@ -1,96 +1,28 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Sunrise, Sunset } from "react-feather";
 import type { Location } from "@/config/locations";
+import { useMinute } from "@/lib/useMinute";
 import { usePreferences } from "@/lib/usePreferences";
-import type { Weather } from "@/lib/weather/types";
+import { useWeather } from "@/lib/useWeather";
 import DateTimeDisplay from "./DateTimeDisplay";
 import TemperatureDisplay from "./TemperatureDisplay";
 import styles from "./LocationCard.module.css";
 
 // Matches the 1s SunBottomToCenter animation in globals.css.
 const REVEAL_DELAY_MS = 1000;
-const MINUTE_MS = 60_000;
-
-// The clock: the current minute, updated at each minute boundary and
-// when the page becomes visible again (background tabs throttle timers).
-function subscribeToMinute(onChange: () => void) {
-  let timer: ReturnType<typeof setTimeout>;
-  function scheduleNextMinute() {
-    timer = setTimeout(
-      () => {
-        onChange();
-        scheduleNextMinute();
-      },
-      MINUTE_MS - (Date.now() % MINUTE_MS),
-    );
-  }
-  function onVisibilityChange() {
-    if (document.visibilityState === "visible") onChange();
-  }
-
-  scheduleNextMinute();
-  document.addEventListener("visibilitychange", onVisibilityChange);
-  return () => {
-    clearTimeout(timer);
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-  };
-}
-
-function getCurrentMinute(): number {
-  return Math.floor(Date.now() / MINUTE_MS);
-}
-
-// No clock in the server HTML: the page is prerendered at build time.
-function getServerMinute(): null {
-  return null;
-}
 
 interface Props {
   location: Location;
 }
 
 export default function LocationCard({ location }: Props) {
-  const { name, lat, lon, timeZone } = location;
+  const { id, name, timeZone } = location;
   const preferences = usePreferences();
-  const [weather, setWeather] = useState<Weather | null>(null);
-  const [error, setError] = useState(false);
-  const minute = useSyncExternalStore(
-    subscribeToMinute,
-    getCurrentMinute,
-    getServerMinute,
-  );
+  const { weather, error } = useWeather(location);
+  const now = useMinute();
   const [revealed, setRevealed] = useState(false);
-
-  // Fetch the weather for this location.
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const params = new URLSearchParams({
-          lat: String(lat),
-          lon: String(lon),
-          tz: timeZone,
-        });
-        const response = await fetch(`/api/weather?${params}`);
-        if (!response.ok) {
-          throw new Error(`Weather request failed: ${response.status}`);
-        }
-        const data: Weather = await response.json();
-        if (!cancelled) setWeather(data);
-      } catch (err) {
-        console.error(`Error fetching weather for ${name}:`, err);
-        if (!cancelled) setError(true);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [name, lat, lon, timeZone]);
 
   // Show the temperature once the sun animation has finished.
   useEffect(() => {
@@ -101,12 +33,12 @@ export default function LocationCard({ location }: Props) {
   const placeholder = error ? "–" : "Loading...";
 
   return (
-    <div className={styles.LocationCard}>
+    <div id={id} className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
-        {minute !== null && preferences && (
+        {now && preferences && (
           <DateTimeDisplay
-            date={new Date(minute * MINUTE_MS)}
+            date={now}
             timeZone={timeZone}
             hourCycle={preferences.hourCycle}
             showDate
