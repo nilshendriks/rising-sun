@@ -67,7 +67,12 @@ export default function LocationCard({ location }: Props) {
 
     async function load() {
       try {
-        const response = await fetch(`/api/weather?lat=${lat}&lon=${lon}`);
+        const params = new URLSearchParams({
+          lat: String(lat),
+          lon: String(lon),
+          tz: timeZone,
+        });
+        const response = await fetch(`/api/weather?${params}`);
         if (!response.ok) {
           throw new Error(`Weather request failed: ${response.status}`);
         }
@@ -83,7 +88,7 @@ export default function LocationCard({ location }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [name, lat, lon]);
+  }, [name, lat, lon, timeZone]);
 
   // Show the temperature once the sun animation has finished.
   useEffect(() => {
@@ -118,7 +123,7 @@ export default function LocationCard({ location }: Props) {
           {weather ? (
             <DateTimeDisplay
               date={new Date(weather.sunrise)}
-              timeZone={weather.timezone}
+              timeZone={timeZone}
             />
           ) : (
             placeholder
@@ -129,7 +134,7 @@ export default function LocationCard({ location }: Props) {
           {weather ? (
             <DateTimeDisplay
               date={new Date(weather.sunset)}
-              timeZone={weather.timezone}
+              timeZone={timeZone}
             />
           ) : (
             placeholder

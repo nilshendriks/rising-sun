@@ -23,9 +23,12 @@ simple and clear over clever or "production-grade".
 ## Layout
 
 - `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
-- `src/app/api/weather/` — our weather route, the only thing the UI calls
+- `src/app/api/weather/` — our weather route
+  (`/api/weather?lat=..&lon=..&tz=..`, `tz` an IANA zone), the only thing
+  the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
 - `src/lib/format.ts` — display formatting (whole-degree temperatures)
+- `src/lib/time.ts` — local time in a zone → ISO 8601 with the right offset
 - `src/config/locations.ts` — the locations shown (name, lat, lon, unit, IANA timeZone)
 - `src/components/` — UI components
 - `public/` — static assets
