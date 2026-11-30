@@ -53,6 +53,28 @@ export function withoutLocation<T extends Location>(
   return list.filter((l) => l.id !== id);
 }
 
+// The list with a place moved to another position (0 = first place);
+// the same list for an unknown id or an index outside the list.
+export function withLocationMoved<T extends Location>(
+  list: T[],
+  id: string,
+  toIndex: number,
+): T[] {
+  const fromIndex = list.findIndex((l) => l.id === id);
+  if (
+    fromIndex === -1 ||
+    !Number.isInteger(toIndex) ||
+    toIndex < 0 ||
+    toIndex >= list.length ||
+    toIndex === fromIndex
+  ) {
+    return list;
+  }
+  const moved = list.filter((l) => l.id !== id);
+  moved.splice(toIndex, 0, list[fromIndex]);
+  return moved;
+}
+
 // A stored entry as a place, or null if it isn't a valid one (or is a
 // "current" entry, which doesn't belong in the list).
 function toPlace(entry: unknown): PlaceLocation | null {

@@ -3,6 +3,7 @@ import type { Location } from "@/config/locations";
 import {
   parseLocations,
   withLocation,
+  withLocationMoved,
   withoutLocation,
 } from "@/lib/locationsList";
 
@@ -114,5 +115,60 @@ describe("withoutLocation", () => {
 
   it("does nothing for an unknown id", () => {
     expect(withoutLocation([tokyo, amsterdam], "gn-1")).toBeNull();
+  });
+});
+
+describe("withLocationMoved", () => {
+  const a = { ...tokyo, id: "gn-1", name: "A" };
+  const b = { ...tokyo, id: "gn-2", name: "B" };
+  const c = { ...tokyo, id: "gn-3", name: "C" };
+  const d = { ...tokyo, id: "gn-4", name: "D" };
+  const list = [a, b, c, d];
+  const names = (l: Location[]) => l.map((x) => x.name).join("");
+
+  it("moves a place up", () => {
+    expect(names(withLocationMoved(list, c.id, 1))).toBe("ACBD");
+  });
+
+  it("moves a place down", () => {
+    expect(names(withLocationMoved(list, b.id, 2))).toBe("ACBD");
+  });
+
+  it("moves the last place to the top, and the first to the end", () => {
+    expect(names(withLocationMoved(list, d.id, 0))).toBe("DABC");
+    expect(names(withLocationMoved(list, a.id, 3))).toBe("BCDA");
+  });
+
+  it("gives the same list for an unknown id", () => {
+    expect(withLocationMoved(list, "gn-9", 0)).toBe(list);
+  });
+
+  it.each([-1, 4, 1.5, Number.NaN])(
+    "gives the same list for index %d",
+    (index) => {
+      expect(withLocationMoved(list, a.id, index)).toBe(list);
+    },
+  );
+
+  it("gives the same list when it doesn't move", () => {
+    expect(withLocationMoved(list, b.id, 1)).toBe(list);
+  });
+
+  it("never duplicates or loses a place", () => {
+    for (const place of list) {
+      for (let to = 0; to < list.length; to++) {
+        const moved = withLocationMoved(list, place.id, to);
+        expect(moved).toHaveLength(list.length);
+        expect(new Set(moved.map((x) => x.id))).toEqual(
+          new Set(list.map((x) => x.id)),
+        );
+        expect(moved[to]).toBe(place);
+      }
+    }
+  });
+
+  it("doesn't change the input", () => {
+    withLocationMoved(list, d.id, 0);
+    expect(names(list)).toBe("ABCD");
   });
 });
