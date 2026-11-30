@@ -4,23 +4,16 @@
 - [x] Netlify deploy previews work for PRs
 - [x] Modernisation merged into `main`
 - [x] Temperature feature tested on phone; Netlify builds on Node 24
-- [ ] Before the next spec: have Claude Code run `npx modern-web-guidance@latest legacy-scan` once (read-only, change nothing) and bring the results here to decide what goes in the spec. Skip installing the plugin unless the web version lives on.
+- [x] legacy-scan run: 0 findings
 - [ ] Decide and list the next features (after temperature display: add/remove place cards, ...)
 - [ ] Later: get an Apple Developer Program membership for the iOS app
 
 ## Decided (for the next spec)
 
-- Font: switch from Inter (loaded via `next/font`) to the system font stack (`system-ui, -apple-system, sans-serif`). SF on Apple devices, nothing downloaded, matches the future iOS app. Also remove the `Inter` / `InterVariable` font-family rules (and the `@supports` block) in `globals.css`; this also fixes the DevTools warning about the preloaded Inter woff2 not being used.
-
-- Locations config gets an IANA `timeZone` per location (e.g. `"Asia/Tokyo"`). The clock can then show without waiting for the weather API, and sunrise/sunset can get the correct offset per time from it (fixes the DST issue below).
-- Clock: update once per minute, aligned to the start of the minute, instead of every second (only hours and minutes are shown).
-- Service worker: remove it for now (`ServiceWorkerRegistration`, `public/service-worker.js`). It never registered anyway; "add to home screen" works without it. Real offline support would be its own feature later.
-- Open-Meteo credit: add a link to their licence (CC BY 4.0) next to the existing credit link.
-- These "Decided" items together form the next spec ("foundations"), after the legacy-scan results are in.
+(Empty: the last batch is now SPEC.md, "foundations".)
 
 ## To discuss (before speccing features)
 
-- Daylight saving time: sunrise/sunset get the location's *current* UTC offset (`utc_offset_seconds` in `openMeteo.ts`). On a DST switch day, times on the other side of the switch are off by an hour. Fine for the prototype; fix properly (e.g. derive the offset per time from the IANA timezone) later or in the iOS app.
 - Data attribution as part of the design, not an afterthought:
   - Open-Meteo (now): link must be *next to* the data. Their licence (CC BY 4.0) also asks for a link to the licence; the current footer only links to open-meteo.com.
   - WeatherKit (iOS app): Apple Weather mark + legal link required. Placement rules are vague and App Review has rejected an About-page-only approach, so plan for it on the main screen.
