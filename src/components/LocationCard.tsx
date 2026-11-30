@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Sunrise, Sunset } from "react-feather";
 import type { Location } from "@/config/locations";
+import { usePlayIntro } from "@/lib/useIntro";
 import { useMinute } from "@/lib/useMinute";
 import { usePreferences } from "@/lib/usePreferences";
 import { useWeather } from "@/lib/useWeather";
@@ -22,13 +23,15 @@ export default function LocationCard({ location }: Props) {
   const preferences = usePreferences();
   const { weather, error } = useWeather(location);
   const now = useMinute();
-  const [revealed, setRevealed] = useState(false);
+  const playIntro = usePlayIntro();
+  const [revealed, setRevealed] = useState(!playIntro);
 
-  // Show the temperature once the sun animation has finished.
+  // During the intro, show the temperature once the sun has risen.
   useEffect(() => {
+    if (!playIntro) return;
     const timer = setTimeout(() => setRevealed(true), REVEAL_DELAY_MS);
     return () => clearTimeout(timer);
-  }, []);
+  }, [playIntro]);
 
   const placeholder = error ? "–" : "Loading...";
 

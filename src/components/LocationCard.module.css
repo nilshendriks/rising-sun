@@ -26,6 +26,12 @@
   animation: fadeIn 2s ease-in-out;
 }
 
+/* Intro already played in this visit: no move-in or fade-in. */
+:global([data-intro="skip"]) .LocationCard__location,
+:global([data-intro="skip"]) .LocationCard__time {
+  animation: none;
+}
+
 .LocationCard__suninfo {
   display: flex;
   justify-content: space-between;

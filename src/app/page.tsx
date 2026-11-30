@@ -2,10 +2,11 @@ import styles from "./page.module.css";
 import DataCredit from "@/components/DataCredit";
 import LocationCards from "@/components/LocationCards";
 import LocationsButton from "@/components/LocationsButton";
+import MainScreen from "@/components/MainScreen";
 
 export default function Home() {
   return (
-    <main className={styles.main}>
+    <MainScreen className={styles.main}>
       <LocationsButton />
       <div id="sun">
         <svg width="50vmin" height="50vmin" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +21,6 @@ export default function Home() {
         </svg>
       </div>
       <DataCredit className={styles.credit} />
-    </main>
+    </MainScreen>
   );
 }
