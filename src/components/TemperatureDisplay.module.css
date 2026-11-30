@@ -6,19 +6,20 @@
   align-items: center;
 }
 
-/* Number + label, centred on the shared sun. */
+/* Shrink-wraps the number and centres it on the shared sun. The label is
+   positioned against this box, so it never moves the number. */
 .TemperatureDisplay__block {
+  --number-size: clamp(64px, 20vmin, 150px);
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 100%;
-  text-align: center;
+  width: max-content;
   animation: fadeIn 2s ease-in-out;
 }
 
 .TemperatureDisplay__temperature {
-  font-size: clamp(64px, 20vmin, 150px);
+  font-size: var(--number-size);
   font-weight: 900;
   line-height: 1;
   margin: 0;
@@ -28,8 +29,15 @@
   font-weight: normal;
 }
 
+/* Sits just above the number, left-aligned with its first digit. The
+   padding makes up for the digits' side bearing (scales with the number). */
 .TemperatureDisplay__label {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding-left: calc(var(--number-size) * 0.05);
   font-size: clamp(14px, 3.5vmin, 20px);
   font-weight: normal;
+  white-space: nowrap;
   margin: 0;
 }
