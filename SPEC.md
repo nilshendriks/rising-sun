@@ -55,7 +55,8 @@ immediately, and the licence link in the footer.
   one manifest link (remove `metadata.manifest` if it duplicates).
 - Same check for icons: `src/app/icon.png` and `src/app/apple-icon.png`
   are file conventions too, and `metadata.icons` may duplicate them.
-  Keep exactly one `rel="icon"` and one `rel="apple-touch-icon"`.
+  No duplicate icon links: one `rel="icon"` per file (`favicon.ico` and
+  `icon.png` both stay) and one `rel="apple-touch-icon"`.
 - Manifest icons: `icon-192x192.png` has `purpose: "maskable"` only,
   which means there's no regular ("any") 192 icon and Android may crop
   it. Set it to `"any"`. Only add a separate maskable entry if an icon
