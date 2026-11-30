@@ -2,7 +2,10 @@
   width: 100vw;
   flex: 1 0 auto;
   height: 100%;
-  padding: 1rem 1rem 3rem;
+  padding: calc(1rem + env(safe-area-inset-top))
+    calc(1rem + env(safe-area-inset-right))
+    calc(3rem + env(safe-area-inset-bottom))
+    calc(1rem + env(safe-area-inset-left));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -21,6 +24,12 @@
   font-size: 1rem;
   font-weight: 400;
   animation: fadeIn 2s ease-in-out;
+}
+
+/* Intro already played in this visit: no move-in or fade-in. */
+:global([data-intro="skip"]) .LocationCard__location,
+:global([data-intro="skip"]) .LocationCard__time {
+  animation: none;
 }
 
 .LocationCard__suninfo {

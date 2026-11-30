@@ -1,0 +1,69 @@
+/* Same place and size as the list button on the main screen. */
+.UnitMenu__button {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.375rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fixed just below the button, right-aligned with the content. */
+.UnitMenu__menu {
+  position: fixed;
+  inset: auto;
+  top: calc(env(safe-area-inset-top) + 0.5rem + 44px + 0.25rem);
+  right: calc(env(safe-area-inset-right) + 1rem);
+  margin: 0;
+  min-width: 12rem;
+  padding: 0.25rem 0;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 12px;
+  background: var(--color-backgroud-primary);
+  color: inherit;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+
+.UnitMenu__item {
+  display: grid;
+  grid-template-columns: 1.5rem 2.25rem 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 1rem 0 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.UnitMenu__item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+.UnitMenu__check {
+  display: flex;
+}
+
+.UnitMenu__check svg {
+  width: 18px;
+  height: 18px;
+}
+
+.UnitMenu__symbol {
+  font-weight: 750;
+}

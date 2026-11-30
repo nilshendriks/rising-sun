@@ -23,17 +23,33 @@ simple and clear over clever or "production-grade".
 
 ## Layout
 
-- `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
+- `src/app/` — `layout.tsx`, `page.tsx` (main screen, the cards),
+  global CSS, icons, manifest
+- `src/app/locations/` — the locations list (`/locations`), with the
+  ••• menu for °C / °F. Rows link to `/#<id>`, the card on the main screen
 - `src/app/api/weather/` — our weather route
   (`/api/weather?lat=..&lon=..&tz=..`, `tz` an IANA zone), the only thing
   the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
-- `src/lib/format.ts` — display formatting (whole-degree temperatures)
+- `src/lib/format.ts` — display formatting: whole-degree temperatures,
+  times, accessible temperature labels ("7 degrees Celsius")
 - `src/lib/time.ts` — local time in a zone → ISO 8601 with the right offset
 - `src/lib/preferences.ts` — unit (C/F) and clock format (12h/24h) defaults
-  from the device; `src/lib/usePreferences.ts` — the hook the UI asks
-- `src/config/locations.ts` — the locations shown (name, lat, lon, IANA timeZone)
-- `src/components/` — UI components
+  from the device; `src/lib/usePreferences.ts` — the hook the UI asks. A
+  unit chosen in the ••• menu is stored in `localStorage`
+  (`"rising-sun:unit"`) and applied on top of the device default
+- `src/lib/useLocations.ts` — the locations to show; pages get them only
+  through this hook, never from the config directly
+- `src/lib/useWeather.ts` — weather for one location, via `/api/weather`
+- `src/lib/useMinute.ts` — the current time, updated each minute
+- `src/lib/useIntro.ts` — whether the main screen's intro (sun rising,
+  names moving in) still has to play: once per visit, kept across
+  client-side navigation, reset by a reload
+- `src/config/locations.ts` — the default locations (id slug, name, lat,
+  lon, IANA timeZone)
+- `src/components/` — UI components; `DataCredit` is the Open-Meteo
+  credit used on every screen with weather data; `MainScreen` is the
+  main screen's `<main>`, marked `data-intro="skip"` after the intro
 - `public/` — static assets
 
 ## Weather data

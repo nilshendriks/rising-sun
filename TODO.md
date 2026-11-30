@@ -10,7 +10,7 @@
 
 ## Decided (for the next spec)
 
-- Settings spec: the number keeps showing only `°` (like Apple Weather; the unit follows the setting). The temperature's `aria-label` should name the unit: "Feels like 7 degrees Celsius". The settings screen itself shows the choice as °C / °F.
+(Empty: the last batch is now SPEC.md, "locations list and unit setting".)
 
 ## To discuss (before speccing features)
 
@@ -27,6 +27,8 @@
   - Possibly: managing place cards, an About/credits page (in addition to, not instead of, the on-screen data attribution)
   - Theme (brainstorm): default → 3D faceted; flat → the current look; kookizu tribute → later. Mostly changes how the sun is drawn; the shared-sun + blend-mode setup and the flip must work in every theme.
 
+- Weather refresh while the app stays open: the client cache only refreshes when a card/row mounts. Refresh when the app becomes visible again (`visibilitychange`) and every ~10 minutes while open, so a home-screen app left open doesn't show stale weather.
+
 ### Design ideas
 
 - Moon at night: show a moon instead of the sun when it's night at the location (sunset → sunrise, data already available). Open questions:
@@ -35,5 +37,9 @@
   - Night look per card (dark card at night), separate from or replacing device dark mode? Owner's current view: light/dark follows the device setting, app-wide; leaning towards not changing that per card. Undecided, for later.
   - Colour: pale white/silver moon, same restraint as the red sun.
 - 3D faceted theme: a flat-shaded, faceted polygon sun (low-poly look), in seasonal colours. Season follows the location's hemisphere (Tokyo and Sydney have opposite seasons). Owner has visual references; collect them (e.g. `docs/references/`) when this gets designed.
+  - First sketch liked (fine-tune later): sun generated from a few rings of points, flat shading per facet from one light direction; no image files.
+  - Seasons stay within the red family (no green sun): spring soft sakura pink-red, summer hot vermilion with orange light, autumn deep amber/maple red, winter cool crimson with frosty highlights. Ideas: lower light angle in winter, warmer/orange near sunrise and sunset.
+  - Moon: silver-blue facets; the real phase is just the light direction; dark side faintly visible in deep blue.
+- Themes architecture: each theme provides its own sun (and moon) rendering **and** its own temperature-number styling; layout, data, flip, list and menu stay shared. The blend-mode trick (white number "cut out" of the red sun) belongs to the flat theme only; the faceted theme uses plain white text, maybe with a subtle shadow.
 - Promo video (later, around the iOS launch): a short, cool video of the app. Useful as an App Store app preview (short, portrait, device-sized; check Apple's current specs then) and for social/website. Show the sun rising, the flip, the cards.
 - Kookizu tribute theme (later): tribute to the designer "Kookizu", whose work the owner admired. Style cues: soft rounded 3D shapes, matte finish, pastel colours, cosy materials (knit, felt), sleepy kawaii faces. Sun idea: soft, round, squishy sun, maybe closed eyes at night (links to the moon idea). Inspired by the style only, not her actual characters.

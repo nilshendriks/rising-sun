@@ -61,6 +61,13 @@ a {
   animation-duration: 1s, 8s;
 }
 
+/* Intro already played in this visit: sun in place, only the pulse. */
+[data-intro="skip"] #sun,
+[data-intro="skip"] #fake-sun {
+  top: calc(50% - 25vmin);
+  animation: ScaleSun 8s ease-in-out infinite;
+}
+
 #fake-sun,
 #sun {
   position: absolute;
