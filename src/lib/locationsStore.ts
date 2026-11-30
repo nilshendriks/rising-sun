@@ -54,8 +54,8 @@ export function addLocation(location: Location) {
   if (updated !== list) store(updated);
 }
 
-// Removes a location, except the last one or the device's own location.
-// Returns whether it removed.
+// Removes a place (any, the last one too; never My Location). Returns
+// whether it removed.
 export function removeLocation(id: string): boolean {
   const updated = withoutLocation(getLocations(), id);
   if (!updated) return false;

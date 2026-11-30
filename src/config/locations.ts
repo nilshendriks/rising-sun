@@ -13,7 +13,8 @@ export interface Location {
   timeZone: string; // IANA, e.g. "Asia/Tokyo"
 }
 
-// The default list, until the user adds or removes a location. Same ids
+// The default places, until the user adds or removes one. My Location
+// isn't in this list: useLocations() puts it in front. Same ids
 // and coordinates as GeoNames search results, so searching them finds
 // them as already in the list.
 export const locations: Location[] = [
@@ -26,15 +27,5 @@ export const locations: Location[] = [
     lat: 35.6895,
     lon: 139.69171,
     timeZone: "Asia/Tokyo",
-  },
-  {
-    id: "gn-2759794",
-    kind: "place",
-    name: "Amsterdam",
-    region: "North Holland",
-    country: "The Netherlands",
-    lat: 52.37403,
-    lon: 4.88969,
-    timeZone: "Europe/Amsterdam",
   },
 ];

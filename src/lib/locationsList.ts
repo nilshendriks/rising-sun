@@ -4,9 +4,10 @@ import type { Location } from "@/config/locations";
 // storage), so they can be tested. locationsStore.ts applies them to
 // localStorage.
 
-// A stored list (JSON, or null when nothing is stored) as locations:
-// invalid entries and duplicate ids are dropped; the default list when
-// nothing valid is left.
+// A stored list (JSON, or null when nothing is stored) as places:
+// invalid entries, duplicate ids and "current" entries (My Location isn't
+// stored in the list) are dropped. An empty list is a valid choice (all
+// places removed); invalid data falls back to the default list.
 export function parseLocations(
   raw: string | null,
   defaults: Location[],
@@ -19,14 +20,20 @@ export function parseLocations(
     return defaults; // invalid JSON
   }
   if (!Array.isArray(parsed)) return defaults;
+  if (parsed.length === 0) return []; // all places removed
 
   const valid: Location[] = [];
   for (const entry of parsed) {
     const location = toLocation(entry);
-    if (location && !valid.some((l) => l.id === location.id)) {
+    if (
+      location &&
+      location.kind === "place" &&
+      !valid.some((l) => l.id === location.id)
+    ) {
       valid.push(location);
     }
   }
+  // Entries, but none usable: treat as invalid data.
   return valid.length > 0 ? valid : defaults;
 }
 
@@ -37,13 +44,14 @@ export function withLocation(list: Location[], location: Location): Location[] {
 }
 
 // The list without the location, or null when it can't be removed: not
-// in the list, the last one, or the device's own location.
+// in the list, or the device's own location. Every place can be
+// removed, the last one too (My Location is always there).
 export function withoutLocation(
   list: Location[],
   id: string,
 ): Location[] | null {
   const location = list.find((l) => l.id === id);
-  if (!location || location.kind === "current" || list.length <= 1) {
+  if (!location || location.kind === "current") {
     return null;
   }
   return list.filter((l) => l.id !== id);

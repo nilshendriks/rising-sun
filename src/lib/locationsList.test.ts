@@ -25,11 +25,21 @@ const amsterdam: Location = {
   timeZone: "Europe/Amsterdam",
 };
 const here: Location = { ...amsterdam, id: "current", kind: "current" };
-const defaults = [tokyo, amsterdam];
+const defaults = [tokyo];
 
 describe("parseLocations", () => {
   it("gives the default list when nothing is stored", () => {
     expect(parseLocations(null, defaults)).toBe(defaults);
+  });
+
+  it("keeps an empty list: all places removed", () => {
+    expect(parseLocations("[]", defaults)).toEqual([]);
+  });
+
+  it("drops My Location entries (it isn't stored in the list)", () => {
+    expect(parseLocations(JSON.stringify([here, amsterdam]), defaults)).toEqual(
+      [amsterdam],
+    );
   });
 
   it("reads a stored list", () => {
@@ -49,7 +59,6 @@ describe("parseLocations", () => {
   it.each([
     ["invalid JSON", "{oops"],
     ["not a list", JSON.stringify({ id: "gn-1" })],
-    ["an empty list", "[]"],
     [
       "only invalid entries",
       JSON.stringify([
@@ -95,8 +104,8 @@ describe("withoutLocation", () => {
     expect(withoutLocation([tokyo, amsterdam], tokyo.id)).toEqual([amsterdam]);
   });
 
-  it("can't remove the last location", () => {
-    expect(withoutLocation([tokyo], tokyo.id)).toBeNull();
+  it("can remove the last place", () => {
+    expect(withoutLocation([tokyo], tokyo.id)).toEqual([]);
   });
 
   it('can\'t remove a "current" location', () => {
