@@ -17,6 +17,7 @@ simple and clear over clever or "production-grade".
 - Node.js 24 (`.nvmrc`, `engines` in `package.json`, `netlify.toml`)
 - Next.js (App Router) + React + TypeScript (strict)
 - Plain CSS Modules, one `.module.css` next to each component
+- System font (`system-ui`, SF on Apple devices); no web fonts
 - Icons: `react-feather`
 - Deployed on Netlify (`netlify.toml`)
 
