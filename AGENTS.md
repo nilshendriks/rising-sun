@@ -42,10 +42,14 @@ simple and clear over clever or "production-grade".
   through this hook, never from the config directly
 - `src/lib/useWeather.ts` — weather for one location, via `/api/weather`
 - `src/lib/useMinute.ts` — the current time, updated each minute
+- `src/lib/useIntro.ts` — whether the main screen's intro (sun rising,
+  names moving in) still has to play: once per visit, kept across
+  client-side navigation, reset by a reload
 - `src/config/locations.ts` — the default locations (id slug, name, lat,
   lon, IANA timeZone)
 - `src/components/` — UI components; `DataCredit` is the Open-Meteo
-  credit used on every screen with weather data
+  credit used on every screen with weather data; `MainScreen` is the
+  main screen's `<main>`, marked `data-intro="skip"` after the intro
 - `public/` — static assets
 
 ## Weather data
