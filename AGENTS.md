@@ -39,7 +39,8 @@ timeZone }`)
 - `src/lib/geocoding/` — place search provider code and the `Place` type
 - `src/lib/format.ts` — display formatting: whole-degree temperatures,
   times, accessible temperature labels ("7 degrees Celsius")
-- `src/lib/time.ts` — local time in a zone → ISO 8601 with the right offset
+- `src/lib/time.ts` — time zone helpers: local time → ISO 8601 with the
+  right offset, local date, seconds until local midnight
 - `src/lib/preferences.ts` — unit (C/F) and clock format (12h/24h) defaults
   from the device; `src/lib/usePreferences.ts` — the hook the UI asks.
   Choices made in the ••• menu are stored in `localStorage`
@@ -47,11 +48,17 @@ timeZone }`)
   the device defaults
 - `src/lib/locationsStore.ts` — the user's list in `localStorage`
   (`"rising-sun:locations"`), with the config as the default list;
-  `addLocation` / `removeLocation` (never the last one or `kind:
-"current"`). `src/lib/useLocations.ts` — the hook; pages get their
-  locations only through it, never from the config directly
-- `src/lib/usePlaceSearch.ts` — debounced place search via `/api/geocode`
-- `src/lib/useWeather.ts` — weather for one location, via `/api/weather`
+  `addLocation` / `removeLocation` (never the last one or
+  `kind: "current"`), a thin wrapper around the pure rules in
+  `src/lib/locationsList.ts`. `src/lib/useLocations.ts` — the hook; pages
+  get their locations only through it, never from the config directly
+- `src/lib/usePlaceSearch.ts` — debounced place search via `/api/geocode`,
+  ranked by `src/lib/rankPlaces.ts` (device time zone first, then
+  population)
+- `src/lib/useWeather.ts` — weather per location via `/api/weather`, shared
+  by every card and row showing it: kept for the visit, refreshed when
+  stale (`src/lib/weatherFreshness.ts`: older than 10 minutes or from an
+  earlier local date) on becoming visible and on one timer per location
 - `src/lib/useMinute.ts` — the current time, updated each minute
 - `src/lib/useIntro.ts` — whether the main screen's intro (sun rising,
   names moving in) still has to play: once per visit, kept across
