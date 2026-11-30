@@ -17,6 +17,7 @@ import { moveLocation, removeLocation } from "@/lib/locationsStore";
 import { useLocations } from "@/lib/useLocations";
 import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import LocationRow from "./LocationRow";
+import SwipeToDelete from "./SwipeToDelete";
 import styles from "./LocationsList.module.css";
 
 interface Props {
@@ -24,9 +25,10 @@ interface Props {
   onNothingToFocus?: () => void; // the last remove button went
 }
 
-// The locations list. My Location is always the first row. In edit mode
-// every place gets a remove button and a drag handle (dnd-kit: touch,
-// mouse and keyboard, with screen reader announcements).
+// The locations list. My Location is always the first row. Places can be
+// swiped left to delete; in edit mode every place gets a remove button
+// and a drag handle instead (dnd-kit: touch, mouse and keyboard, with
+// screen reader announcements).
 export default function LocationsList({
   editing = false,
   onNothingToFocus,
@@ -71,7 +73,12 @@ export default function LocationsList({
         {myLocationRow}
         {places.map((location) => (
           <li key={location.id} className={styles.LocationsList__item}>
-            <LocationRow location={location} />
+            <SwipeToDelete
+              name={location.name}
+              onDelete={() => removeLocation(location.id)}
+            >
+              <LocationRow location={location} />
+            </SwipeToDelete>
           </li>
         ))}
       </ul>
