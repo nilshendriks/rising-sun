@@ -14,9 +14,10 @@ export default function TemperatureDisplay({ feelsLike, actual }: Props) {
 
   const value = formatTemperature(showActual ? actual : feelsLike);
   const label = showActual ? "actual" : "feels like";
+  const degrees = value === "1" || value === "-1" ? "degree" : "degrees";
   const ariaLabel = showActual
-    ? `Actual ${value} degrees. Show feels-like temperature.`
-    : `Feels like ${value} degrees. Show actual temperature.`;
+    ? `Actual ${value} ${degrees}. Show feels-like temperature.`
+    : `Feels like ${value} ${degrees}. Show actual temperature.`;
 
   return (
     <div className={styles.TemperatureDisplay}>
