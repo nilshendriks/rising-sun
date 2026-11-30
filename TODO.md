@@ -5,7 +5,6 @@
 - [x] Modernisation merged into `main`
 - [ ] Decide and list the next features (after temperature display: add/remove place cards, ...)
 - [ ] Later: get an Apple Developer Program membership for the iOS app
-- [ ] Update local Node.js from 24.2 to the latest 24.x (security patches)
 
 ## To discuss (before speccing features)
 

@@ -40,7 +40,10 @@ temperature and back. Temperatures are shown as whole degrees.
 
 ## Step 0 — Pin the Node.js version
 
-- Use Node.js **24** (current LTS) everywhere:
+- Use Node.js **24** everywhere. Decision: 24 is maintenance LTS
+  (security fixes until April 2028), not the active LTS (that's 26
+  since October 2026). It's chosen because it matches the owner's local
+  Node (v24.20.0) and outlives this prototype. Don't switch to 26.
   - add `.nvmrc` containing `24`
   - `netlify.toml`: `NODE_VERSION = "24"`
   - `package.json`: `"engines": { "node": ">=24" }`
