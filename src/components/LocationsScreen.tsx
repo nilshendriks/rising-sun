@@ -1,34 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Place } from "@/lib/geocoding/types";
 import { addLocation } from "@/lib/locationsStore";
 import { useLocations } from "@/lib/useLocations";
 import { usePlaceSearch } from "@/lib/usePlaceSearch";
 import LocationSearch from "./LocationSearch";
 import LocationsList from "./LocationsList";
+import LocationsMenu from "./LocationsMenu";
 import PlacePreview from "./PlacePreview";
 import SearchResults from "./SearchResults";
-import UnitMenu from "./UnitMenu";
 import styles from "./LocationsScreen.module.css";
 
 // The list page: title and ••• menu, the locations (or search results
-// while searching), and the search field at the bottom.
+// while searching), and the search field at the bottom. In edit mode:
+// remove buttons, Done instead of •••, no search.
 export default function LocationsScreen() {
   const locations = useLocations();
   const [query, setQuery] = useState("");
   const search = usePlaceSearch(query);
   const [preview, setPreview] = useState<Place | null>(null);
+  const [editing, setEditing] = useState(false);
+  // After Done, focus goes back to the ••• button.
+  const [leftEditMode, setLeftEditMode] = useState(false);
+  const doneRef = useRef<HTMLButtonElement>(null);
   const addedIds = locations.map((location) => location.id);
 
   return (
     <>
       <header className={styles.LocationsScreen__header}>
         <h1 className={styles.LocationsScreen__title}>Locations</h1>
-        <UnitMenu />
+        {editing ? (
+          <button
+            ref={doneRef}
+            type="button"
+            className={styles.LocationsScreen__done}
+            autoFocus
+            onClick={() => {
+              setEditing(false);
+              setLeftEditMode(true);
+            }}
+          >
+            Done
+          </button>
+        ) : (
+          <LocationsMenu
+            autoFocus={leftEditMode}
+            onEditList={() => {
+              setQuery(""); // edit the list, not search results
+              setEditing(true);
+            }}
+          />
+        )}
       </header>
-      {search.status === "idle" ? (
-        <LocationsList />
+      {editing || search.status === "idle" ? (
+        <LocationsList
+          editing={editing}
+          onNothingToFocus={() => doneRef.current?.focus()}
+        />
       ) : (
         <SearchResults
           search={search}
@@ -36,11 +65,13 @@ export default function LocationsScreen() {
           onSelect={setPreview}
         />
       )}
-      <LocationSearch
-        query={query}
-        onQueryChange={setQuery}
-        onCancel={() => setQuery("")}
-      />
+      {!editing && (
+        <LocationSearch
+          query={query}
+          onQueryChange={setQuery}
+          onCancel={() => setQuery("")}
+        />
+      )}
       {preview && (
         <PlacePreview
           key={preview.id}

@@ -14,3 +14,22 @@
   text-transform: uppercase;
   letter-spacing: -0.025em;
 }
+
+/* Done (edit mode): in place of the ••• button. */
+.LocationsScreen__done {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

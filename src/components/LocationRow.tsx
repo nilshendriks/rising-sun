@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MinusCircle } from "react-feather";
 import type { Location } from "@/config/locations";
 import { formatTemperature, formatTime, temperatureLabel } from "@/lib/format";
 import { useMinute } from "@/lib/useMinute";
@@ -11,11 +12,19 @@ import styles from "./LocationRow.module.css";
 
 interface Props {
   location: Location;
+  // Edit mode: not a link; a remove button on the left when onRemove is
+  // given (not for the last location).
+  editing?: boolean;
+  onRemove?: () => void;
 }
 
 // One row of the locations list: name and local time, feels-like
 // temperature on the right. Links to the location's card.
-export default function LocationRow({ location }: Props) {
+export default function LocationRow({
+  location,
+  editing = false,
+  onRemove,
+}: Props) {
   const { id, name, timeZone } = location;
   const preferences = usePreferences();
   const { weather } = useWeather(location);
@@ -38,8 +47,8 @@ export default function LocationRow({ location }: Props) {
     .filter(Boolean)
     .join(", ");
 
-  return (
-    <Link href={`/#${id}`} className={styles.LocationRow} aria-label={label}>
+  const content = (
+    <>
       <span className={styles.LocationRow__text}>
         <span className={styles.LocationRow__name}>{name}</span>
         {now && preferences && (
@@ -60,6 +69,31 @@ export default function LocationRow({ location }: Props) {
           </>
         )}
       </span>
+    </>
+  );
+
+  if (editing) {
+    return (
+      <div className={styles.LocationRow}>
+        {onRemove && (
+          <button
+            type="button"
+            className={styles.LocationRow__remove}
+            aria-label={`Remove ${name}`}
+            data-remove
+            onClick={onRemove}
+          >
+            <MinusCircle aria-hidden="true" />
+          </button>
+        )}
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Link href={`/#${id}`} className={styles.LocationRow} aria-label={label}>
+      {content}
     </Link>
   );
 }

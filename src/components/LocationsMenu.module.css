@@ -1,5 +1,5 @@
 /* Same place and size as the list button on the main screen. */
-.UnitMenu__button {
+.LocationsMenu__button {
   position: fixed;
   z-index: 1;
   top: calc(env(safe-area-inset-top) + 0.5rem);
@@ -18,7 +18,7 @@
 }
 
 /* Fixed just below the button, right-aligned with the content. */
-.UnitMenu__menu {
+.LocationsMenu__menu {
   position: fixed;
   inset: auto;
   top: calc(env(safe-area-inset-top) + 0.5rem + 44px + 0.25rem);
@@ -33,7 +33,7 @@
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
 }
 
-.UnitMenu__item {
+.LocationsMenu__item {
   display: grid;
   grid-template-columns: 1.5rem 2.25rem 1fr;
   align-items: center;
@@ -49,21 +49,32 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.UnitMenu__item:focus-visible {
+.LocationsMenu__item:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
   border-radius: 8px;
 }
 
-.UnitMenu__check {
+.LocationsMenu__check {
   display: flex;
 }
 
-.UnitMenu__check svg {
+.LocationsMenu__check svg {
   width: 18px;
   height: 18px;
 }
 
-.UnitMenu__symbol {
+.LocationsMenu__symbol {
   font-weight: 750;
+}
+
+/* Spans the symbol and name columns (items without a symbol). */
+.LocationsMenu__wide {
+  grid-column: 2 / -1;
+}
+
+.LocationsMenu__separator {
+  height: 1px;
+  margin: 0.25rem 0;
+  background: color-mix(in srgb, currentColor 15%, transparent);
 }
