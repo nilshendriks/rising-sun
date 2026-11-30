@@ -70,9 +70,6 @@ const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
 
   }, [lat, lon]);
 
-  // Convert device time to local time of the location
-  const localDeviceTime = moment.tz(currentDeviceTime, timezone).format();
-
   return (
     <div className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{locationName}</p>

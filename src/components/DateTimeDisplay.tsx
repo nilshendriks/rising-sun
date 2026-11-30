@@ -19,7 +19,7 @@ const DateTimeDisplay: React.FC<DateTimeDisplayProps> = ({
 
     // Format time
     const timeParts = time.split(":");
-    let hours = parseInt(timeParts[0], 10);
+    const hours = parseInt(timeParts[0], 10);
     const minutes = timeParts[1].padStart(2, "0");
     let formattedTime = use24HourFormat
       ? `${hours.toString().padStart(2, "0")}:${minutes}`
