@@ -28,7 +28,6 @@ const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
       try {
         // Fetch timezone
         const response = await fetch(
-          // `https://api.weatherapi.com/v1/current.json?key=515c041e453c40c5a4c124051241404&q=${location}`
           `https://api.weatherapi.com/v1/current.json?key=515c041e453c40c5a4c124051241404&q=${lat},${lon}`
         );
         if (!response.ok) {
@@ -48,7 +47,6 @@ const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
           throw new Error("Failed to fetch sunrise-sunset data");
         }
         const sunData = await sunResponse.json();
-        // console.log(sunData);
         setSunrise(sunData.results.sunrise);
         setSunset(sunData.results.sunset);
 

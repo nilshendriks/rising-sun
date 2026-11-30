@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { Viewport } from 'next'
 import { Inter } from "next/font/google";
-// import Head from "next/head";
 import ServiceWorkerRegistration from '../components/ServiceWorkerRegistration';
 import "./globals.css";
 
