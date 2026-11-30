@@ -37,6 +37,5 @@
         "embeddedLanguageFormatting": "off"
       }
     }
-  ],
-  "ignore": [".editorconfig"]
+  ]
 }

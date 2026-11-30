@@ -46,6 +46,7 @@ simple and clear over clever or "production-grade".
 - `npm run dev:lan` — dev server reachable from a phone on the LAN
 - `npm run build` — production build; run it before calling work done
 - `npm run lint` — ESLint
+- `npm run format` — Prettier, rewrites files in place
 
 ## Conventions
 
