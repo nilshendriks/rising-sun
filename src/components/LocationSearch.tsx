@@ -24,6 +24,14 @@ export default function LocationSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
 
+  // /locations?search=1 ("Add a place" on My Location's card): start in
+  // the search field.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("search")) {
+      inputRef.current?.focus();
+    }
+  }, []);
+
   useEffect(() => {
     const viewport = window.visualViewport;
     const bar = barRef.current;
