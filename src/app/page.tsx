@@ -12,14 +12,19 @@ export default function Home() {
       </div>
 
       <div className={styles.GridCards}>
-        <LocationCard lat={35.69} lon={139.69} unit="C" />
-        <LocationCard lat={52.37} lon={4.89} unit="C" />
+        <LocationCard name="Tokyo" lat={35.69} lon={139.69} unit="C" />
+        <LocationCard name="Amsterdam" lat={52.37} lon={4.89} unit="C" />
       </div>
       <div id="fake-sun">
         <svg width="50vmin" height="50vmin" xmlns="http://www.w3.org/2000/svg">
           <circle cx="25vmin" cy="25vmin" r="25vmin" fill="white"></circle>
         </svg>
       </div>
+      <footer className={styles.footer}>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+          Weather data by Open-Meteo.com
+        </a>
+      </footer>
     </main>
   );
 }

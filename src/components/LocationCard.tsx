@@ -6,15 +6,16 @@ import moment from "moment-timezone";
 import styles from "./LocationCard.module.css";
 import DateTimeDisplay from "./DateTimeDisplay";
 import { Sunrise, Sunset } from 'react-feather';
+import type { Weather } from "@/lib/weather/types";
 
 interface LocationCardProps {
+  name: string;
   lat: number;
   lon: number;
   unit: string;
 }
 
-const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
-  const [locationName, setLocationName] = useState<string>("");
+const LocationCard: FC<LocationCardProps> = ({ name, lat, lon, unit }) => {
   const [tempC, setTempC] = useState<number | undefined>(undefined);
   const [tempF, setTempF] = useState<number | undefined>(undefined);
   const [timezone, setTimezone] = useState<string>("");
@@ -26,29 +27,16 @@ const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        // Fetch timezone
-        const response = await fetch(
-          `https://api.weatherapi.com/v1/current.json?key=515c041e453c40c5a4c124051241404&q=${lat},${lon}`
-        );
+        const response = await fetch(`/api/weather?lat=${lat}&lon=${lon}`);
         if (!response.ok) {
-          throw new Error("Failed to fetch timezone data");
+          throw new Error("Failed to fetch weather data");
         }
-        const data = await response.json();
-        setTempC(data.current.temp_c);
-        setTempF(data.current.temp_f);
-        setTimezone(data.location.tz_id);
-        setLocationName(data.location.name);
-
-        // Fetch sunrise and sunset
-        const sunResponse = await fetch(
-          `https://api.sunrise-sunset.org/json?lat=${data.location.lat}&lng=${data.location.lon}&date=today&formatted=0&tzid=${data.location.tz_id}`
-        );
-        if (!sunResponse.ok) {
-          throw new Error("Failed to fetch sunrise-sunset data");
-        }
-        const sunData = await sunResponse.json();
-        setSunrise(sunData.results.sunrise);
-        setSunset(sunData.results.sunset);
+        const data: Weather = await response.json();
+        setTempC(data.tempC);
+        setTempF(data.tempF);
+        setTimezone(data.timezone);
+        setSunrise(data.sunrise);
+        setSunset(data.sunset);
 
         // Show temperature after sun animation finishes
         const timer = setTimeout(() => setShowTemperature(true), 1000); // 1s matches SunBottomToCenter
@@ -72,7 +60,7 @@ const LocationCard: FC<LocationCardProps> = ({ lat, lon, unit }) => {
 
   return (
     <div className={styles.LocationCard}>
-      <p className={styles.LocationCard__location}>{locationName}</p>
+      <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
         {timezone && <DateTimeDisplay dateTime={moment.tz(currentDeviceTime, timezone).format()} showDate={true} />}
       </div>
