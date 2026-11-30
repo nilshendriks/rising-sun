@@ -51,8 +51,9 @@ describe("toPlaces", () => {
         lat: 50.99833,
         lon: 5.86944,
         timeZone: "Europe/Amsterdam",
+        population: 37425,
       },
-      // No region or country in the response: none in the place.
+      // No region, country or population in the response: none here.
       {
         id: "gn-2055931",
         name: "Sitte",

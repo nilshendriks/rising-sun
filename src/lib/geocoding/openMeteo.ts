@@ -15,6 +15,7 @@ export interface OpenMeteoGeocodingResponse {
     timezone?: string;
     admin1?: string;
     country?: string;
+    population?: number;
   }[];
 }
 
@@ -49,6 +50,7 @@ export function toPlaces(data: OpenMeteoGeocodingResponse): Place[] {
             lat: result.latitude,
             lon: result.longitude,
             timeZone: result.timezone,
+            ...(result.population && { population: result.population }),
           },
         ]
       : [],
