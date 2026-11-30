@@ -6,6 +6,7 @@ import type { Location } from "@/config/locations";
 import { useMinute } from "@/lib/useMinute";
 import { usePreferences } from "@/lib/usePreferences";
 import { useWeather } from "@/lib/useWeather";
+import { hasCurrentSunTimes } from "@/lib/weatherFreshness";
 import DateTimeDisplay from "./DateTimeDisplay";
 import TemperatureDisplay from "./TemperatureDisplay";
 import styles from "./LocationCard.module.css";
@@ -33,6 +34,15 @@ export default function LocationCard({ location, playIntro }: Props) {
   }, [playIntro]);
 
   const placeholder = error ? "–" : "Loading...";
+  // Just after local midnight the data can still be yesterday's: then no
+  // sun times ("–") until fresh data arrives.
+  const sunTimes =
+    weather && preferences && now
+      ? hasCurrentSunTimes(weather, now, timeZone)
+        ? weather
+        : null
+      : undefined;
+  const sunPlaceholder = sunTimes === null ? "–" : placeholder;
 
   return (
     <div id={id} className={styles.LocationCard}>
@@ -60,26 +70,26 @@ export default function LocationCard({ location, playIntro }: Props) {
       <div className={styles.LocationCard__suninfo}>
         <div>
           <Sunrise />{" "}
-          {weather && preferences ? (
+          {sunTimes && preferences ? (
             <DateTimeDisplay
-              date={new Date(weather.sunrise)}
+              date={new Date(sunTimes.sunrise)}
               timeZone={timeZone}
               hourCycle={preferences.hourCycle}
             />
           ) : (
-            placeholder
+            sunPlaceholder
           )}
         </div>
         <div>
           <Sunset />{" "}
-          {weather && preferences ? (
+          {sunTimes && preferences ? (
             <DateTimeDisplay
-              date={new Date(weather.sunset)}
+              date={new Date(sunTimes.sunset)}
               timeZone={timeZone}
               hourCycle={preferences.hourCycle}
             />
           ) : (
-            placeholder
+            sunPlaceholder
           )}
         </div>
       </div>

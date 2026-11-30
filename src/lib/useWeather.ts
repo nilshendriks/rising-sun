@@ -3,12 +3,11 @@
 import { useEffect, useState } from "react";
 import type { Location } from "@/config/locations";
 import type { Weather } from "@/lib/weather/types";
-
-// After this, a cached result is still shown but refetched.
-const MAX_AGE_MS = 10 * 60_000;
+import { isWeatherStale } from "@/lib/weatherFreshness";
 
 // The last result per location, for this visit (a reload clears it),
 // so cards and rows that mount again show it without a loading state.
+// A stale result (isWeatherStale) is shown and fetched again.
 const cache = new Map<string, { weather: Weather; fetchedAt: number }>();
 
 // Fetches the weather for a location from our API route.
@@ -32,7 +31,7 @@ export function useWeather(location: Location): {
 
   useEffect(() => {
     const cached = cache.get(query);
-    if (cached && Date.now() - cached.fetchedAt < MAX_AGE_MS) return;
+    if (cached && !isWeatherStale(cached, new Date(), timeZone)) return;
 
     let cancelled = false;
 
@@ -59,7 +58,7 @@ export function useWeather(location: Location): {
     return () => {
       cancelled = true;
     };
-  }, [name, query]);
+  }, [name, query, timeZone]);
 
   return { weather, error };
 }

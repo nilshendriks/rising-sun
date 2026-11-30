@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { toWeather, type OpenMeteoResponse } from "@/lib/weather/openMeteo";
+import {
+  cacheSeconds,
+  toWeather,
+  type OpenMeteoResponse,
+} from "@/lib/weather/openMeteo";
 
 // Trimmed from a real forecast response (timezone=Europe/Amsterdam).
 const sample: OpenMeteoResponse = {
@@ -27,5 +31,21 @@ describe("toWeather", () => {
     const weather = toWeather(summer, "Europe/Amsterdam");
     expect(weather.sunrise).toBe("2027-03-28T07:10:00+02:00");
     expect(weather.sunset).toBe("2027-03-28T19:59:00+02:00");
+  });
+});
+
+describe("cacheSeconds", () => {
+  const zone = "Europe/Amsterdam";
+
+  it("is 10 minutes during the day", () => {
+    expect(cacheSeconds(new Date("2026-11-30T15:00:00+01:00"), zone)).toBe(600);
+  });
+
+  it("ends at local midnight", () => {
+    expect(cacheSeconds(new Date("2026-11-30T23:55:00+01:00"), zone)).toBe(300);
+  });
+
+  it("is at least a few seconds", () => {
+    expect(cacheSeconds(new Date("2026-11-30T23:59:59+01:00"), zone)).toBe(5);
   });
 });

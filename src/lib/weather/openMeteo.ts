@@ -1,8 +1,9 @@
-import { localTimeToIso } from "@/lib/time";
+import { localTimeToIso, secondsUntilLocalMidnight } from "@/lib/time";
 import type { Weather } from "@/lib/weather/types";
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
-const CACHE_SECONDS = 600;
+const MAX_CACHE_SECONDS = 600;
+const MIN_CACHE_SECONDS = 5;
 
 // The parts of the Open-Meteo forecast response we use.
 export interface OpenMeteoResponse {
@@ -31,12 +32,22 @@ export async function getWeather(
   });
 
   const response = await fetch(`${FORECAST_URL}?${params}`, {
-    next: { revalidate: CACHE_SECONDS },
+    next: { revalidate: cacheSeconds(new Date(), timeZone) },
   });
   if (!response.ok) {
     throw new Error(`Open-Meteo request failed: ${response.status}`);
   }
   return toWeather(await response.json(), timeZone);
+}
+
+// How long to cache a forecast: 10 minutes, but no longer than until
+// the location's next local midnight, when sunrise and sunset change.
+export function cacheSeconds(now: Date, timeZone: string): number {
+  const untilMidnight = Math.floor(secondsUntilLocalMidnight(now, timeZone));
+  return Math.max(
+    MIN_CACHE_SECONDS,
+    Math.min(MAX_CACHE_SECONDS, untilMidnight),
+  );
 }
 
 // A forecast response as our Weather: Fahrenheit added, sunrise and

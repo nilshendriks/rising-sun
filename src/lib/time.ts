@@ -42,3 +42,32 @@ function formatOffset(minutes: number): string {
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
+
+// The local date in a zone, "YYYY-MM-DD".
+export function localDate(date: Date, timeZone: string): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+// Whether two moments fall on the same local date in a zone.
+export function isSameLocalDate(a: Date, b: Date, timeZone: string): boolean {
+  return localDate(a, timeZone) === localDate(b, timeZone);
+}
+
+// Seconds from now until the next local midnight in a zone. Days around
+// a daylight-saving switch are 23 or 25 hours long.
+export function secondsUntilLocalMidnight(now: Date, timeZone: string): number {
+  const [year, month, day] = localDate(now, timeZone).split("-").map(Number);
+  // The next date (Date.UTC handles month and year ends).
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const nextMidnight = localTimeToIso(
+    `${next.toISOString().slice(0, 10)}T00:00`,
+    timeZone,
+  );
+  return (Date.parse(nextMidnight) - now.getTime()) / 1000;
+}
