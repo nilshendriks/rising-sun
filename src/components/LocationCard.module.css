@@ -19,7 +19,7 @@
 
 .LocationCard__time {
   font-size: 1rem;
-  font-weight: 300;
+  font-weight: 400;
   animation: fadeIn 2s ease-in-out;
 }
 
@@ -32,7 +32,7 @@
 .LocationCard__suninfo div {
   display: flex;
   gap: 4px;
-  color: var(--color-jp-red-2-aa, red);
+  color: var(--color-text-red, red);
 }
 
 .LocationCard__sunrise {
