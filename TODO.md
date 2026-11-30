@@ -3,6 +3,7 @@
 - [x] Regenerate the old weatherapi.com API key (done; no account delete option found)
 - [x] Netlify deploy previews work for PRs
 - [x] Modernisation merged into `main`
+- [ ] Temperature PR: test tap-to-flip and the flip animation on a real phone via the Netlify preview URL; check the deploy log says Node 24
 - [ ] Decide and list the next features (after temperature display: add/remove place cards, ...)
 - [ ] Later: get an Apple Developer Program membership for the iOS app
 
