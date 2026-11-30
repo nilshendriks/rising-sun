@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sunrise, Sunset } from "react-feather";
 import type { Location } from "@/config/locations";
+import { usePreferences } from "@/lib/usePreferences";
 import type { Weather } from "@/lib/weather/types";
 import DateTimeDisplay from "./DateTimeDisplay";
 import TemperatureDisplay from "./TemperatureDisplay";
@@ -51,7 +52,8 @@ interface Props {
 }
 
 export default function LocationCard({ location }: Props) {
-  const { name, lat, lon, unit, timeZone } = location;
+  const { name, lat, lon, timeZone } = location;
+  const preferences = usePreferences();
   const [weather, setWeather] = useState<Weather | null>(null);
   const [error, setError] = useState(false);
   const minute = useSyncExternalStore(
@@ -102,28 +104,32 @@ export default function LocationCard({ location }: Props) {
     <div className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
-        {minute !== null && (
+        {minute !== null && preferences && (
           <DateTimeDisplay
             date={new Date(minute * MINUTE_MS)}
             timeZone={timeZone}
+            hourCycle={preferences.hourCycle}
             showDate
           />
         )}
         {error && <span>Weather unavailable</span>}
       </div>
-      {revealed && weather && (
+      {revealed && weather && preferences && (
         <TemperatureDisplay
-          feelsLike={unit === "C" ? weather.feelsLikeC : weather.feelsLikeF}
-          actual={unit === "C" ? weather.tempC : weather.tempF}
+          feelsLike={
+            preferences.unit === "C" ? weather.feelsLikeC : weather.feelsLikeF
+          }
+          actual={preferences.unit === "C" ? weather.tempC : weather.tempF}
         />
       )}
       <div className={styles.LocationCard__suninfo}>
         <div>
           <Sunrise />{" "}
-          {weather ? (
+          {weather && preferences ? (
             <DateTimeDisplay
               date={new Date(weather.sunrise)}
               timeZone={timeZone}
+              hourCycle={preferences.hourCycle}
             />
           ) : (
             placeholder
@@ -131,10 +137,11 @@ export default function LocationCard({ location }: Props) {
         </div>
         <div>
           <Sunset />{" "}
-          {weather ? (
+          {weather && preferences ? (
             <DateTimeDisplay
               date={new Date(weather.sunset)}
               timeZone={timeZone}
+              hourCycle={preferences.hourCycle}
             />
           ) : (
             placeholder

@@ -9,8 +9,8 @@ import styles from "./TemperatureDisplay.module.css";
 const HALF_FLIP_MS = 200;
 
 interface Props {
-  feelsLike: number; // in the card's unit
-  actual: number; // in the card's unit
+  feelsLike: number; // in the preferred unit
+  actual: number; // in the preferred unit
 }
 
 export default function TemperatureDisplay({ feelsLike, actual }: Props) {
