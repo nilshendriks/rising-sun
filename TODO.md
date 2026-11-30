@@ -5,7 +5,7 @@
 - [x] Modernisation merged into `main`
 - [x] Temperature feature tested on phone; Netlify builds on Node 24
 - [x] legacy-scan run: 0 findings
-- [ ] Decide and list the next features (after temperature display: add/remove place cards, ...)
+- [x] Place cards, units, 12h/24h, tests and polish merged
 - [ ] Later: get an Apple Developer Program membership for the iOS app
 
 ## Product decisions
@@ -14,26 +14,33 @@
 
 ## Decided (for the next spec)
 
-(Empty: the last batch is now SPEC.md, "locations list and unit setting".)
+(Empty.)
+
+## Priority (web)
+
+First a complete, working version in the current flat style:
+
+1. My Location
+2. Reorder locations and swipe-to-delete
+3. About / credits page
+4. Offline support (if wanted)
+5. Sun per card (architecture)
+6. Moon at night
+7. Themes (faceted, then Kookizu tribute)
+
+Owner's view: the sun/moon is a theme concern; discuss how when we get there.
 
 ## To discuss (before speccing features)
 
-- Data attribution as part of the design, not an afterthought:
-  - Open-Meteo (now): link must be *next to* the data. Their licence (CC BY 4.0) also asks for a link to the licence; the current footer only links to open-meteo.com.
-  - WeatherKit (iOS app): Apple Weather mark + legal link required. Placement rules are vague and App Review has rejected an About-page-only approach, so plan for it on the main screen.
-- User-added place cards (big feature, later): place name → geocoding (Open-Meteo geocoding API on web, as in the Go project; MapKit on iOS) gives name, coordinates and timezone, so the location shape stays `{ name, lat, lon, timeZone }`. The config becomes the default list; user cards need storage (localStorage on web, device/iCloud on iOS).
-- Temperature unit (C/F): now hard-coded per location (`unit: "C"` in the config). The unit is about the reader, not the place, so make it one app-wide setting. Default from the device: on iOS the system's own temperature setting (Language & Region); on web a guess from `navigator.language` region (F for US and a few others, C elsewhere). Later an in-app switch to override.
-- Accessibility round (mainly for the iOS app later; the prototype already has a few basics: the temperature is a real button with a spoken label, reduced motion is respected, red text meets 7:1 in dark mode). For iOS: VoiceOver labels and order, Dynamic Type (text scales with the user's size setting), Reduce Motion, contrast, test with Xcode's Accessibility Inspector and on a real device with VoiceOver on.
+- My Location (next): a location of kind `"current"` from the device position (permission needed), always first, can't be removed. Like Apple's "My Location".
+- Reorder locations (drag) and swipe-to-delete in the list.
+- About / credits page (from the ••• menu), in addition to the on-screen data credits.
+- Accessibility round (mainly for the iOS app; the web already has: temperature is a real button with a spoken label, reduced motion respected, red text 7:1 in dark mode). For iOS: VoiceOver labels and order, Dynamic Type, Reduce Motion, contrast; test with Xcode's Accessibility Inspector and on a device with VoiceOver on.
+- WeatherKit attribution (iOS app): Apple Weather mark + legal link required; App Review has rejected an About-page-only approach, so plan for it on the main screen.
+- Offline support (service worker removed in foundations): only if wanted later.
 
-- Settings screen (later, web and iOS): user overrides on top of device defaults. Candidates so far:
-  - Temperature unit: C / F (default from the device, see above)
-  - 12h / 24h clock (also default from the device)
-  - Possibly: managing place cards, an About/credits page (in addition to, not instead of, the on-screen data attribution)
-  - Theme (brainstorm): default → 3D faceted; flat → the current look; kookizu tribute → later. Mostly changes how the sun is drawn; the shared-sun + blend-mode setup and the flip must work in every theme.
-
-
-
-
+- Localisation: Dutch (later). UI strings ("My Location", "feels like", menu items, …) and date/number formats. On web via the browser language; on iOS via the app's localisations.
+- My Location place name: v1 shows "My Location". Later: reverse geocoding (coordinates → place name), e.g. OpenStreetMap's Nominatim through our own route (with credit and caching) or another free service; check terms first.
 
 ### Design ideas
 
@@ -46,6 +53,7 @@
   - First sketch liked (fine-tune later): sun generated from a few rings of points, flat shading per facet from one light direction; no image files.
   - Seasons stay within the red family (no green sun): spring soft sakura pink-red, summer hot vermilion with orange light, autumn deep amber/maple red, winter cool crimson with frosty highlights. Ideas: lower light angle in winter, warmer/orange near sunrise and sunset.
   - Moon: silver-blue facets; the real phase is just the light direction; dark side faintly visible in deep blue.
+- Theme setting: a theme choice in the ••• menu once there's more than one theme (flat = current look; faceted; Kookizu tribute later).
 - Themes architecture: each theme provides its own sun (and moon) rendering **and** its own temperature-number styling; layout, data, flip, list and menu stay shared. The blend-mode trick (white number "cut out" of the red sun) belongs to the flat theme only; the faceted theme uses plain white text, maybe with a subtle shadow.
 - Promo video (later, around the iOS launch): a short, cool video of the app. Useful as an App Store app preview (short, portrait, device-sized; check Apple's current specs then) and for social/website. Show the sun rising, the flip, the cards.
 - Kookizu tribute theme (later): tribute to the designer "Kookizu", whose work the owner admired. Style cues: soft rounded 3D shapes, matte finish, pastel colours, cosy materials (knit, felt), sleepy kawaii faces. Sun idea: soft, round, squishy sun, maybe closed eyes at night (links to the moon idea). Inspired by the style only, not her actual characters.
