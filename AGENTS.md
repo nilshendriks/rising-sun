@@ -30,7 +30,9 @@ simple and clear over clever or "production-grade".
 - `src/lib/weather/` — provider code and the shared `Weather` type
 - `src/lib/format.ts` — display formatting (whole-degree temperatures)
 - `src/lib/time.ts` — local time in a zone → ISO 8601 with the right offset
-- `src/config/locations.ts` — the locations shown (name, lat, lon, unit, IANA timeZone)
+- `src/lib/preferences.ts` — unit (C/F) and clock format (12h/24h) defaults
+  from the device; `src/lib/usePreferences.ts` — the hook the UI asks
+- `src/config/locations.ts` — the locations shown (name, lat, lon, IANA timeZone)
 - `src/components/` — UI components
 - `public/` — static assets
 
@@ -66,6 +68,8 @@ simple and clear over clever or "production-grade".
 - Imports: use the `@/` alias for anything outside the current folder.
 - Dates and times: use the built-in `Intl` / `Date` APIs, formatted
   in the location's own timezone. Don't add date libraries.
+- Unit and clock format are app-wide preferences: get them from
+  `usePreferences()`, never per location or hard-coded.
 - Keep dependencies minimal. Ask before adding a new one.
 
 ## Working agreements
