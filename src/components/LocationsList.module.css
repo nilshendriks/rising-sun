@@ -6,3 +6,10 @@
 .LocationsList__item + .LocationsList__item {
   border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
+
+/* While dragged: on top of the other rows, with the page's background. */
+.LocationsList__item[data-dragging] {
+  position: relative;
+  z-index: 1;
+  background: var(--color-backgroud-primary);
+}
