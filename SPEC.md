@@ -1,6 +1,6 @@
-# SPEC.md — locations list and unit setting
+# SPEC.md — place cards: search, add, remove; 12h/24h setting
 
-Branch: `feature/locations-list`. Work through the steps in order. Each
+Branch: `feature/place-cards`. Work through the steps in order. Each
 step should leave the app building (`npm run build`), linting
 (`npm run lint`) and working (`npm run dev`). Run `npm run format`
 before committing. Commit after each step. Stop and ask if a step turns
@@ -8,136 +8,155 @@ out bigger than described.
 
 ## Goal
 
-Follow the structure of Apple's Weather app (owner's references:
-`docs/settings/`), in Rising Sun's own style:
+Follow Apple's Weather app (refs in `docs/settings/`), in Rising Sun's
+own style:
 
-- Main screen: a **list button, top right**.
-- It opens a **locations list page** (`/locations`): one row per
-  location with name, local time and the feels-like temperature.
-  Tapping a row goes back to the main screen, at that location's card.
-- The list page has a **••• button, top right**, with a small menu:
-  **°C Celsius** / **°F Fahrenheit**, checkmark on the active one.
-  Choosing one stores an override; until then the device default from
-  `usePreferences()` applies.
+- **Search** on the list page: a field at the bottom that moves up
+  above the keyboard when focused. Results show name, region and
+  country.
+- Tapping a result opens a **preview**: the full card for that place
+  (sun, temperature, time, sun times) with **Cancel** and **Add**.
+- **Edit List** in the ••• menu: remove locations. No reordering yet
+  (later round).
+- The user's list is stored locally; Tokyo and Amsterdam are the
+  default list until the user changes it.
+- **12h / 24h** override in the ••• menu, like °C / °F.
 
-Read-only list for now: no adding, removing or reordering (that's the
-place cards feature, which will add "Edit list" and search here).
+Not in this round: "My Location" (needs location permission; own
+round), reordering, swipe-to-delete.
 
-## Design decisions
+## Decisions
 
-- Own style, Apple's structure. Don't imitate UIKit visuals (no iOS
-  grey grouped backgrounds, no fake blur). Use the existing look:
-  system font, white/black background following the device,
-  `--color-text-red` for secondary text where it fits, generous spacing.
-- Icons from `react-feather` (already a dependency): `List` for the
-  list button, `MoreHorizontal` for •••, `Check` for the checkmark.
-- Tap targets at least 44×44 px.
-- Respect the iPhone safe areas in home-screen mode
-  (`env(safe-area-inset-top)` / `-right`); the viewport needs
-  `viewport-fit=cover` for those to apply. Check `layout.tsx`.
-- The number shows only `°`. The unit is named in accessible labels
-  ("7 degrees Celsius") and in the menu.
-- The Open-Meteo credit (with licence link) appears on every screen that
-  shows weather data, so on the list page too.
+- Location data comes from Open-Meteo's geocoding API
+  (`https://geocoding-api.open-meteo.com/v1/search`), through our own
+  route, like the weather. "Location data based on GeoNames": show a
+  small credit near the search results, linking to geonames.org.
+- A location has a `kind`: `"place"` for now. `"current"` (My Location)
+  comes later and can never be removed. Until then, the **last**
+  location can't be removed.
+- No placeholder for My Location in the UI.
+- Locations keep the existing shape (`id`, `name`, `lat`, `lon`,
+  `timeZone`) plus `kind`, and for search results optionally `region`
+  and `country` for display.
 
 ---
 
-## Step 1 — Shared building blocks (no visible change)
+## Step 1 — Stored list behind `useLocations()`
 
-- Extract the minute clock from `LocationCard` into
-  `src/lib/useMinute.ts` (same behaviour: minute boundary +
-  `visibilitychange`, server snapshot `null`).
-- Extract the weather fetching into `src/lib/useWeather.ts`:
-  `useWeather(location)` → `{ weather, error }`, same behaviour as now
-  (cancel on unmount, same URL and params).
-- Extract the footer credit from `page.tsx` into
-  `src/components/DataCredit.tsx`, so both pages can use it.
-- Add an `id` (URL-safe slug, e.g. `"tokyo"`) to `Location` and both
-  config entries. Each `LocationCard` root gets that `id` as its DOM
-  `id`.
-- Add `src/lib/useLocations.ts`: `useLocations()` returns the list of
-  locations. For now it simply returns the config. The main page and
-  the list page get their locations **only** through this hook, never by
-  importing the config directly. The place cards feature will later
-  change only this hook (stored list, with the config as the default).
-  (If `page.tsx` stays a server component, make the card grid a small
-  client component that calls the hook.)
-- Done when: the main screen looks and behaves exactly as before.
+- `Location` gets `kind: "place"` (type `"place" | "current"`, only
+  `"place"` used now). Config entries get it too.
+- Add `src/lib/locationsStore.ts`:
+  - `localStorage` key `"rising-sun:locations"`: the user's list as
+    JSON. Read safely (try/catch, validate each entry, drop invalid
+    ones; if nothing valid, fall back to the default).
+  - Default list = the config, used until the user adds or removes
+    something.
+  - `addLocation(location)`: appends; ignores a location whose `id` is
+    already in the list.
+  - `removeLocation(id)`: removes, except when it's the last location
+    or `kind === "current"`; returns whether it removed.
+  - In-tab notify and cross-tab sync (`storage` event), the same pattern
+    as the unit override.
+- `useLocations()` returns the stored list (or the default). Server
+  snapshot: the default list, so the prerendered page shows the
+  defaults (check there's no hydration mismatch when a stored list
+  differs; render the stored list after mount if needed).
+- Done when: the app behaves exactly as before with no stored list, and
+  a hand-edited `localStorage` value (e.g. only Amsterdam) shows only
+  that card and row.
 
-## Step 2 — List button on the main screen
+## Step 2 — Geocoding route
 
-- A `List` icon button, fixed **top right**, above the cards (cards
-  scroll beneath it). Link to `/locations` (Next.js `<Link>`).
-- `aria-label="Locations"`. Quiet style: same text colour as the city
-  name, no background, no border.
-- Must not be affected by the sun's blend mode (it sits in a corner,
-  but check at the sun's 1.5× pulse) and must stay tappable.
-- Safe-area aware: offset by `env(safe-area-inset-top)` /
-  `env(safe-area-inset-right)` plus the normal padding.
+- Provider module `src/lib/geocoding/openMeteo.ts` and route
+  `GET /api/geocode?q=…`.
+- `q` trimmed; fewer than 2 characters → empty result (no provider
+  call). Request `count=8`, `language=en`.
+- Normalised result per place:
+  `{ id: "gn-<geonames id>", name, region?: admin1, country?, lat,
+  lon, timeZone }`. Drop results without a `timezone`.
+- Cache responses (e.g. one day). Clear 4xx/5xx on bad input or
+  provider failure, like the weather route.
 
-## Step 3 — Locations list page
+## Step 3 — Search on the list page
 
-- `src/app/locations/page.tsx`. Title **"Locations"** top left (large,
-  bold, like the city names), ••• button top right (step 4).
-- One row per location, in config order:
-  - left: name (bold) and local time below it (from `useMinute`, in the
-    preferred hour cycle)
-  - right: feels-like temperature, rounded (`formatTemperature`), in
-    the preferred unit, large
-  - the whole row is a link to `/#<id>`; `aria-label` like
-    "Tokyo, 19:01, feels like 7 degrees Celsius"
-- Rows: simple dividers or spacing, no card/blur imitation.
-- Loading: show the name and time immediately; temperature `–` until
-  loaded. Error: `–` and no crash.
-- `DataCredit` at the bottom.
-- Navigating to `/#tokyo` must bring the Tokyo card into view on the
-  main screen (the cards scroll sideways with scroll-snap). Check that
-  this works with client-side navigation from the list; if the browser
-  doesn't scroll the horizontal container by itself, scroll the card
-  into view on load when the hash matches a card.
-- Browser back from the list returns to the main screen as normal.
+- A search field fixed at the **bottom** of the list page, placeholder
+  "Search for a city", with a search icon. Safe-area aware (home
+  indicator).
+- When focused, it must sit **just above the iPhone keyboard**, like
+  Apple's. Use the `visualViewport` API (`resize` / `scroll`) to
+  position it; restore on blur.
+- While the query has 2+ characters, the results replace the list
+  (debounce ~250 ms; abort or ignore stale requests). Each result:
+  name (bold) and "region, country" below it. Empty: "No results".
+  Errors: "Search unavailable".
+- Places already in the list are marked (e.g. a check) and still open
+  the preview.
+- A **Cancel** button next to the focused field clears the query,
+  blurs, and shows the list again. Escape does the same.
+- Small "Location data: GeoNames" credit with the results, linking to
+  `https://www.geonames.org/`.
+- Accessibility: the field has a label; results are a list of buttons
+  with clear names ("Sittard, Limburg, Netherlands").
+- **Owner checks this on an iPhone.** If the bottom field can't be made
+  reliable there, stop and report; the fallback (field moves to the
+  top while focused) is the owner's call, not an automatic switch.
 
-## Step 4 — ••• menu with °C / °F
+## Step 4 — Preview before adding
 
-- `MoreHorizontal` button, fixed top right of the list page,
-  `aria-label="More"`, safe-area aware like the list button.
-- Opens a small menu using the native **`popover`** attribute
-  (light-dismiss: tap outside or Escape closes it). Position it with
-  plain fixed positioning just below the button (no CSS anchor
-  positioning needed, since the button itself is fixed).
-- Two items: `°C  Celsius` and `°F  Fahrenheit`, each with a checkmark
-  column; the active unit has the check. Use `role="menu"` /
-  `role="menuitemradio"` with `aria-checked`.
-- Selecting an item sets the override (step 5) and closes the menu.
-- Menu style: own style, light/dark following the device, subtle border
-  or shadow, rounded corners. No imitation of iOS blur.
+- Tapping a result opens a full-screen preview (a native `<dialog>`,
+  so Escape closes it): the real card for that place, with **Cancel**
+  top left and **Add** top right, like Apple.
+- The sun lives on the main page, not in `LocationCard`. Extract the
+  sun (the `#sun` / `#fake-sun` pair and its styles) into a component
+  that both the main screen and the preview use, so the preview looks
+  like the real thing (blend mode included). The main screen must look
+  exactly as before.
+- Already in the list: show the preview without **Add** (just a close
+  button).
+- **Add**: `addLocation(...)`, close the preview, clear the search, and
+  show the list with the new row at the bottom.
+- The intro animation in the preview: the sun can simply be in place
+  (no rise needed).
+- The Open-Meteo data credit applies to the preview too.
 
-## Step 5 — Stored unit override
+## Step 5 — Edit List
 
-- `src/lib/preferences.ts` (or a small new module): store the unit
-  override in `localStorage` under `"rising-sun:unit"` (`"C"` or
-  `"F"`); read it safely (try/catch, ignore invalid values).
-- `usePreferences()` returns the device defaults with the stored unit
-  on top when present. It updates immediately in the same tab after
-  choosing (e.g. a small in-memory notify), and across tabs via the
-  `storage` event.
-- No "automatic" item in the menu (Apple doesn't have one either):
-  without a stored choice, the device default applies.
-- Accessible labels on the temperature (`TemperatureDisplay`) now name
-  the unit: "Feels like 7 degrees Celsius. Show actual temperature."
+- ••• menu gets **Edit List** at the top, above °C / °F (separator
+  between groups, like Apple's).
+- Edit mode on the list page:
+  - each row shows a red remove button on the left
+    (`aria-label="Remove Tokyo"`); rows are not links in edit mode
+  - tapping remove removes the row right away (no confirm dialog)
+  - the last remaining location has no remove button
+  - the ••• button is replaced by **Done**, which ends edit mode
+  - the search field is hidden in edit mode
+- Removed locations disappear from the main screen too.
 
-## Step 6 — Verify
+## Step 6 — 12h / 24h override
+
+- ••• menu gets a third group: **12-hour** / **24-hour**, with a check
+  on the active one, same pattern as °C / °F.
+- Stored under `"rising-sun:hourCycle"` (`"h12"` / `"h23"`), merged in
+  `usePreferences()` on top of the device default; same in-tab and
+  cross-tab updates.
+- Applies to the clock on the cards, the sun times, and the times in the
+  list rows.
+
+## Step 7 — Verify
 
 - Remove small dead code in touched files as per AGENTS.md.
 - `npm run build`, `npm run lint`, `npm run format` clean.
-- Flow: main → list button → list → tap Amsterdam → main screen shows
-  the Amsterdam card. Same for Tokyo.
-- ••• → Fahrenheit → list and cards show °F (including after reload);
-  ••• → Celsius → back to °C. With a second tab open, the change
-  carries over.
-- Keyboard: list button, rows, ••• and menu items reachable with Tab;
-  Escape closes the menu; focus visible everywhere.
-- Light and dark mode; home-screen mode on iPhone: buttons not under the
-  status bar.
-- Update AGENTS.md: new routes and modules (`/locations`, `useMinute`,
-  `useWeather`, `DataCredit`, unit override in `localStorage`).
+- Search "sitt" → Sittard (Limburg, Netherlands) → preview → Add → it's
+  in the list and on the main screen; its card shows Europe/Amsterdam
+  time and correct sun times.
+- Search a place far away (e.g. "Honolulu") → time and sun times right
+  for that zone.
+- Edit List → remove Tokyo → gone from list and main screen; can't
+  remove the last one; Done ends edit mode. Reload: changes kept.
+- 12h / 24h and °C / °F switches work and survive a reload.
+- Keyboard: search, results, preview buttons, edit buttons all
+  reachable; Escape closes preview and search.
+- On iPhone (home screen): search field above the keyboard; preview
+  and edit mode look right; light and dark mode.
+- Update AGENTS.md: locations store, geocoding route, `kind`, the
+  12h/24h override, the shared sun component.

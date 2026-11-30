@@ -1,7 +1,21 @@
-import { locations, type Location } from "@/config/locations";
+"use client";
 
-// The locations to show. Pages get them only through this hook: for now
-// it's the config; later a stored list with the config as the default.
+import { useSyncExternalStore } from "react";
+import type { Location } from "@/config/locations";
+import {
+  getDefaultLocations,
+  getLocations,
+  subscribeToLocations,
+} from "@/lib/locationsStore";
+
+// The locations to show: the user's stored list, or the default list.
+// Pages get their locations only through this hook. The server and the
+// first client render use the default list (hydration matches); a
+// different stored list renders right after.
 export function useLocations(): Location[] {
-  return locations;
+  return useSyncExternalStore(
+    subscribeToLocations,
+    getLocations,
+    getDefaultLocations,
+  );
 }

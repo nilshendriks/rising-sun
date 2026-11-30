@@ -49,55 +49,6 @@ a {
   overflow: hidden;
 }
 
-#sun,
-#fake-sun {
-  left: calc(50% - 25vmin);
-  mix-blend-mode: difference;
-  animation-name: SunBottomToCenter, ScaleSun;
-  animation-timing-function: ease-in-out;
-  animation-fill-mode: forwards, both;
-  animation-iteration-count: 1, infinite;
-  animation-delay: 0s, 2s;
-  animation-duration: 1s, 8s;
-}
-
-/* Intro already played in this visit: sun in place, only the pulse. */
-[data-intro="skip"] #sun,
-[data-intro="skip"] #fake-sun {
-  top: calc(50% - 25vmin);
-  animation: ScaleSun 8s ease-in-out infinite;
-}
-
-#fake-sun,
-#sun {
-  position: absolute;
-}
-
-#fake-sun {
-  pointer-events: none;
-}
-
-@keyframes SunBottomToCenter {
-  0% {
-    top: 100%;
-  }
-  100% {
-    top: calc(50% - 25vmin);
-  }
-}
-
-@keyframes ScaleSun {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.5);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 /* dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
@@ -109,13 +60,4 @@ a {
   html {
     color-scheme: dark;
   }
-
-  #fake-sun svg circle {
-    fill: var(--color-backgroud-primary);
-  }
-}
-
-#sun svg circle {
-  fill: var(--color-sun, red);
-  fill: color(display-p3 1 0 0.07);
 }

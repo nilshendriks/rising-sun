@@ -1,0 +1,54 @@
+.Sun {
+  position: absolute;
+  left: calc(50% - 25vmin);
+  mix-blend-mode: difference;
+  animation-name: SunBottomToCenter, ScaleSun;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards, both;
+  animation-iteration-count: 1, infinite;
+  animation-delay: 0s, 2s;
+  animation-duration: 1s, 8s;
+}
+
+/* Intro already played (or not wanted): in place, only the pulse. */
+:global([data-intro="skip"]) .Sun {
+  top: calc(50% - 25vmin);
+  animation: ScaleSun 8s ease-in-out infinite;
+}
+
+/* Taps go through to the cards. */
+.Sun__front {
+  pointer-events: none;
+}
+
+.Sun__back circle {
+  fill: var(--color-sun, red);
+  fill: color(display-p3 1 0 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  .Sun__front circle {
+    fill: var(--color-backgroud-primary);
+  }
+}
+
+@keyframes SunBottomToCenter {
+  0% {
+    top: 100%;
+  }
+  100% {
+    top: calc(50% - 25vmin);
+  }
+}
+
+@keyframes ScaleSun {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

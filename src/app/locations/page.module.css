@@ -1,4 +1,5 @@
-/* The page scrolls itself: body (#sky) doesn't scroll. */
+/* The page scrolls itself: body (#sky) doesn't scroll. The bottom
+   padding keeps the content clear of the fixed search field. */
 .main {
   display: flex;
   flex-direction: column;
@@ -6,25 +7,8 @@
   overflow-y: auto;
   padding: calc(env(safe-area-inset-top) + 0.5rem)
     calc(env(safe-area-inset-right) + 1rem)
-    calc(env(safe-area-inset-bottom) + 0.75rem)
+    calc(env(safe-area-inset-bottom) + 0.75rem + 44px + 0.75rem)
     calc(env(safe-area-inset-left) + 1rem);
-}
-
-/* 44px high, so the title lines up with the ••• button. */
-.header {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin-bottom: 1rem;
-}
-
-/* Like the city names on the cards, but larger. */
-.title {
-  font-size: 2rem;
-  font-weight: 750;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: -0.025em;
 }
 
 .credit {
