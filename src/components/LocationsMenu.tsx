@@ -2,8 +2,12 @@
 
 import { useRef } from "react";
 import { Check, Edit2, MoreHorizontal } from "react-feather";
-import type { Unit } from "@/lib/preferences";
-import { setUnitPreference, usePreferences } from "@/lib/usePreferences";
+import type { HourCycle, Unit } from "@/lib/preferences";
+import {
+  setHourCyclePreference,
+  setUnitPreference,
+  usePreferences,
+} from "@/lib/usePreferences";
 import styles from "./LocationsMenu.module.css";
 
 const MENU_ID = "locations-menu";
@@ -13,13 +17,18 @@ const UNITS: { unit: Unit; symbol: string; name: string }[] = [
   { unit: "F", symbol: "°F", name: "Fahrenheit" },
 ];
 
+const HOUR_CYCLES: { hourCycle: HourCycle; name: string }[] = [
+  { hourCycle: "h12", name: "12-hour" },
+  { hourCycle: "h23", name: "24-hour" },
+];
+
 interface Props {
   onEditList: () => void;
   autoFocus?: boolean; // e.g. when coming back from edit mode
 }
 
 // The ••• button (top right of the list page) and its menu: Edit List,
-// then °C / °F with a check on the active unit. A native popover, so
+// °C / °F and 12-hour / 24-hour, with a check on the active choices. A native popover, so
 // tapping outside or Escape closes it.
 export default function LocationsMenu({ onEditList, autoFocus }: Props) {
   const preferences = usePreferences();
@@ -78,6 +87,25 @@ export default function LocationsMenu({ onEditList, autoFocus }: Props) {
               </span>
               <span className={styles.LocationsMenu__symbol}>{symbol}</span>
               {name}
+            </button>
+          );
+        })}
+        <div role="separator" className={styles.LocationsMenu__separator} />
+        {HOUR_CYCLES.map(({ hourCycle, name }) => {
+          const checked = preferences?.hourCycle === hourCycle;
+          return (
+            <button
+              key={hourCycle}
+              type="button"
+              role="menuitemradio"
+              aria-checked={checked}
+              className={styles.LocationsMenu__item}
+              onClick={() => choose(() => setHourCyclePreference(hourCycle))}
+            >
+              <span className={styles.LocationsMenu__check}>
+                {checked && <Check aria-hidden="true" />}
+              </span>
+              <span className={styles.LocationsMenu__wide}>{name}</span>
             </button>
           );
         })}
