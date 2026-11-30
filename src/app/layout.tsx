@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { Viewport } from 'next'
 import { Inter } from "next/font/google";
-import ServiceWorkerRegistration from '../components/ServiceWorkerRegistration';
+import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });

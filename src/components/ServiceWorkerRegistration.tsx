@@ -4,7 +4,7 @@
 
 import { useEffect } from 'react';
 
-const ServiceWorkerRegistration = () => {
+export default function ServiceWorkerRegistration() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -20,6 +20,4 @@ const ServiceWorkerRegistration = () => {
   }, []);
 
   return null;
-};
-
-export default ServiceWorkerRegistration;
+}

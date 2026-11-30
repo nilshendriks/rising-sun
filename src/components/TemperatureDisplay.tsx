@@ -3,17 +3,13 @@
 
 import styles from "./TemperatureDisplay.module.css";
 
-interface TemperatureDisplayProps {
+interface Props {
   temp_c: number;
   temp_f?: number;
   unit: string;
 }
 
-const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({
-  temp_c,
-  temp_f,
-  unit
-}) => {
+export default function TemperatureDisplay({ temp_c, temp_f, unit }: Props) {
   const temperature = unit === "C" ? temp_c : temp_f ?? temp_c;
 
   return (
@@ -23,6 +19,4 @@ const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({
       </p>
     </div>
   );
-};
-
-export default TemperatureDisplay;
+}
