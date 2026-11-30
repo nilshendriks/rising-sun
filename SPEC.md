@@ -1,117 +1,143 @@
-# SPEC.md — units from the device
+# SPEC.md — locations list and unit setting
 
-Branch: `feature/units`. Work through the steps in order. Each step
-should leave the app building (`npm run build`), linting
+Branch: `feature/locations-list`. Work through the steps in order. Each
+step should leave the app building (`npm run build`), linting
 (`npm run lint`) and working (`npm run dev`). Run `npm run format`
 before committing. Commit after each step. Stop and ask if a step turns
 out bigger than described.
 
 ## Goal
 
-Temperature unit (C/F) and clock format (12h/24h) become app-wide
-preferences with a sensible default from the device, instead of being
-hard-coded per location (unit) or fixed (24h). No settings screen yet;
-that's the next spec, and it will add stored overrides on top of these
-defaults.
+Follow the structure of Apple's Weather app (owner's references:
+`docs/settings/`), in Rising Sun's own style:
 
-## Decisions
+- Main screen: a **list button, top right**.
+- It opens a **locations list page** (`/locations`): one row per
+  location with name, local time and the feels-like temperature.
+  Tapping a row goes back to the main screen, at that location's card.
+- The list page has a **••• button, top right**, with a small menu:
+  **°C Celsius** / **°F Fahrenheit**, checkmark on the active one.
+  Choosing one stores an override; until then the device default from
+  `usePreferences()` applies.
 
-- One source: `usePreferences()` returns `{ unit, hourCycle }`. The
-  rest of the app only asks this hook. The settings spec will later
-  merge stored overrides into it, without changing its callers.
-- Defaults come from the browser language region **and** the device
-  time zone. No location permission, no prompts.
-- Rule: the language region is trusted only if the device time zone
-  fits it. Otherwise the language counts as "no region": Celsius and
-  24h. Example: the owner uses `en-US` in `Europe/Amsterdam` and must
-  get C + 24h.
-- Fahrenheit regions: US, BS, BZ, KY, PW, LR, FM, MH. Everyone else
-  gets Celsius.
+Read-only list for now: no adding, removing or reordering (that's the
+place cards feature, which will add "Edit list" and search here).
+
+## Design decisions
+
+- Own style, Apple's structure. Don't imitate UIKit visuals (no iOS
+  grey grouped backgrounds, no fake blur). Use the existing look:
+  system font, white/black background following the device,
+  `--color-text-red` for secondary text where it fits, generous spacing.
+- Icons from `react-feather` (already a dependency): `List` for the
+  list button, `MoreHorizontal` for •••, `Check` for the checkmark.
+- Tap targets at least 44×44 px.
+- Respect the iPhone safe areas in home-screen mode
+  (`env(safe-area-inset-top)` / `-right`); the viewport needs
+  `viewport-fit=cover` for those to apply. Check `layout.tsx`.
+- The number shows only `°`. The unit is named in accessible labels
+  ("7 degrees Celsius") and in the menu.
+- The Open-Meteo credit (with licence link) appears on every screen that
+  shows weather data, so on the list page too.
 
 ---
 
-## Step 1 — Device defaults (pure logic)
+## Step 1 — Shared building blocks (no visible change)
 
-- Add `src/lib/preferences.ts` with:
-  - `type Unit = "C" | "F"` and `type HourCycle = "h12" | "h23"`
-  - `interface Preferences { unit: Unit; hourCycle: HourCycle }`
-  - a **pure** function
-    `devicePreferences(language: string, timeZone: string): Preferences`
-    (pure so it can be tested with any input).
-- Logic:
-  - Region: `new Intl.Locale(language).maximize().region` (note that
-    plain `"en"` maximizes to `US`).
-  - Region fits the time zone when: US, BS, BZ, KY → zone starts with
-    `America/` or is `Pacific/Honolulu`; PW, FM, MH → zone starts with
-    `Pacific/`; LR → `Africa/Monrovia`. For all other regions, don't
-    check (they don't change the unit; see the hour rule below).
-  - If the region is a Fahrenheit region and fits the zone → `unit: "F"`
-    and the locale's own hour cycle.
-  - If the region is a Fahrenheit region but doesn't fit the zone →
-    `unit: "C"`, `hourCycle: "h23"`.
-  - Otherwise → `unit: "C"` and the locale's own hour cycle.
-  - Locale's own hour cycle: `new Intl.DateTimeFormat(language,
-    { hour: "numeric" }).resolvedOptions().hourCycle`, mapped
-    `h11`/`h12` → `"h12"`, `h23`/`h24` → `"h23"`; fall back to `"h23"`.
-- Check with a quick script (not committed), Node 24:
+- Extract the minute clock from `LocationCard` into
+  `src/lib/useMinute.ts` (same behaviour: minute boundary +
+  `visibilitychange`, server snapshot `null`).
+- Extract the weather fetching into `src/lib/useWeather.ts`:
+  `useWeather(location)` → `{ weather, error }`, same behaviour as now
+  (cancel on unmount, same URL and params).
+- Extract the footer credit from `page.tsx` into
+  `src/components/DataCredit.tsx`, so both pages can use it.
+- Add an `id` (URL-safe slug, e.g. `"tokyo"`) to `Location` and both
+  config entries. Each `LocationCard` root gets that `id` as its DOM
+  `id`.
+- Add `src/lib/useLocations.ts`: `useLocations()` returns the list of
+  locations. For now it simply returns the config. The main page and
+  the list page get their locations **only** through this hook, never by
+  importing the config directly. The place cards feature will later
+  change only this hook (stored list, with the config as the default).
+  (If `page.tsx` stays a server component, make the card grid a small
+  client component that calls the hook.)
+- Done when: the main screen looks and behaves exactly as before.
 
-  | language | time zone          | unit | hourCycle |
-  |----------|--------------------|------|-----------|
-  | en-US    | Europe/Amsterdam   | C    | h23       |
-  | en       | Europe/Amsterdam   | C    | h23       |
-  | en-US    | America/New_York   | F    | h12       |
-  | en-US    | Pacific/Honolulu   | F    | h12       |
-  | en-GB    | Europe/London      | C    | h23       |
-  | nl-NL    | Europe/Amsterdam   | C    | h23       |
-  | ja-JP    | Asia/Tokyo         | C    | h23       |
-  | en-AU    | Australia/Sydney   | C    | h12       |
-  | en-IN    | Asia/Kolkata       | C    | h12       |
+## Step 2 — List button on the main screen
 
-  If a row's hour cycle differs because of the Node/ICU version, report
-  it rather than special-casing it.
+- A `List` icon button, fixed **top right**, above the cards (cards
+  scroll beneath it). Link to `/locations` (Next.js `<Link>`).
+- `aria-label="Locations"`. Quiet style: same text colour as the city
+  name, no background, no border.
+- Must not be affected by the sun's blend mode (it sits in a corner,
+  but check at the sun's 1.5× pulse) and must stay tappable.
+- Safe-area aware: offset by `env(safe-area-inset-top)` /
+  `env(safe-area-inset-right)` plus the normal padding.
 
-## Step 2 — `usePreferences()` hook
+## Step 3 — Locations list page
 
-- Add `src/lib/usePreferences.ts` (client only): reads
-  `navigator.language` and
-  `Intl.DateTimeFormat().resolvedOptions().timeZone`, returns
-  `devicePreferences(...)`.
-- On the server (prerender) it returns `null`; components that need it
-  render nothing for that part until the client has it, so there's no
-  hydration mismatch (the clock already works this way). Use
-  `useSyncExternalStore` with a server snapshot of `null`, like the
-  clock. Cache the result so it's computed once.
-- Re-read on `languagechange` (window event) so a changed browser
-  language applies without a reload. That's the only subscription
-  needed.
+- `src/app/locations/page.tsx`. Title **"Locations"** top left (large,
+  bold, like the city names), ••• button top right (step 4).
+- One row per location, in config order:
+  - left: name (bold) and local time below it (from `useMinute`, in the
+    preferred hour cycle)
+  - right: feels-like temperature, rounded (`formatTemperature`), in
+    the preferred unit, large
+  - the whole row is a link to `/#<id>`; `aria-label` like
+    "Tokyo, 19:01, feels like 7 degrees Celsius"
+- Rows: simple dividers or spacing, no card/blur imitation.
+- Loading: show the name and time immediately; temperature `–` until
+  loaded. Error: `–` and no crash.
+- `DataCredit` at the bottom.
+- Navigating to `/#tokyo` must bring the Tokyo card into view on the
+  main screen (the cards scroll sideways with scroll-snap). Check that
+  this works with client-side navigation from the list; if the browser
+  doesn't scroll the horizontal container by itself, scroll the card
+  into view on load when the hash matches a card.
+- Browser back from the list returns to the main screen as normal.
 
-## Step 3 — Use it everywhere
+## Step 4 — ••• menu with °C / °F
 
-- `src/config/locations.ts`: remove `unit` from `Location` and from both
-  entries.
-- `LocationCard`: pick C or F values with `preferences.unit`.
-- `DateTimeDisplay`: replace `use24HourFormat?: boolean` with a required
-  `hourCycle: HourCycle` prop, used for `hourCycle` (and `hour:
-  "2-digit"` for `h23`, `"numeric"` for `h12`, as now). Pass it from
-  `LocationCard` for the clock and both sun times.
-- The temperature and times only render once preferences are known
-  (client); on the server they're absent, as the clock is now.
-- Done when: no `unit` in the config, no `use24HourFormat` anywhere,
-  and the owner's browser (`en-US`, `Europe/Amsterdam`) shows C and
-  24h.
+- `MoreHorizontal` button, fixed top right of the list page,
+  `aria-label="More"`, safe-area aware like the list button.
+- Opens a small menu using the native **`popover`** attribute
+  (light-dismiss: tap outside or Escape closes it). Position it with
+  plain fixed positioning just below the button (no CSS anchor
+  positioning needed, since the button itself is fixed).
+- Two items: `°C  Celsius` and `°F  Fahrenheit`, each with a checkmark
+  column; the active unit has the check. Use `role="menu"` /
+  `role="menuitemradio"` with `aria-checked`.
+- Selecting an item sets the override (step 5) and closes the menu.
+- Menu style: own style, light/dark following the device, subtle border
+  or shadow, rounded corners. No imitation of iOS blur.
 
-## Step 4 — Verify
+## Step 5 — Stored unit override
+
+- `src/lib/preferences.ts` (or a small new module): store the unit
+  override in `localStorage` under `"rising-sun:unit"` (`"C"` or
+  `"F"`); read it safely (try/catch, ignore invalid values).
+- `usePreferences()` returns the device defaults with the stored unit
+  on top when present. It updates immediately in the same tab after
+  choosing (e.g. a small in-memory notify), and across tabs via the
+  `storage` event.
+- No "automatic" item in the menu (Apple doesn't have one either):
+  without a stored choice, the device default applies.
+- Accessible labels on the temperature (`TemperatureDisplay`) now name
+  the unit: "Feels like 7 degrees Celsius. Show actual temperature."
+
+## Step 6 — Verify
 
 - Remove small dead code in touched files as per AGENTS.md.
 - `npm run build`, `npm run lint`, `npm run format` clean.
-- In Chrome DevTools → Sensors (⋮ → More tools → Sensors), override
-  **Location** to a preset or custom values with **time zone** and
-  **locale**, and reload:
-  - locale `en-US`, time zone `America/New_York` → °F and 12h
-    (e.g. "Nov 30, 6:31 PM"; sun times "6:31 AM").
-  - locale `en-US`, time zone `Europe/Amsterdam` → °C and 24h.
-  - locale `ja-JP`, time zone `Asia/Tokyo` → °C and 24h.
-- The flip still works in both units; the label alignment from the
-  temperature spec still holds for 3-digit Fahrenheit (e.g. `104°`).
-- Update AGENTS.md: preferences live in `src/lib/preferences.ts` /
-  `usePreferences()`; `Location` has no `unit`.
+- Flow: main → list button → list → tap Amsterdam → main screen shows
+  the Amsterdam card. Same for Tokyo.
+- ••• → Fahrenheit → list and cards show °F (including after reload);
+  ••• → Celsius → back to °C. With a second tab open, the change
+  carries over.
+- Keyboard: list button, rows, ••• and menu items reachable with Tab;
+  Escape closes the menu; focus visible everywhere.
+- Light and dark mode; home-screen mode on iPhone: buttons not under the
+  status bar.
+- Update AGENTS.md: new routes and modules (`/locations`, `useMinute`,
+  `useWeather`, `DataCredit`, unit override in `localStorage`).

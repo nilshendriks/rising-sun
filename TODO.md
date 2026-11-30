@@ -10,7 +10,7 @@
 
 ## Decided (for the next spec)
 
-- Settings spec: the number keeps showing only `°` (like Apple Weather; the unit follows the setting). The temperature's `aria-label` should name the unit: "Feels like 7 degrees Celsius". The settings screen itself shows the choice as °C / °F.
+(Empty: the last batch is now SPEC.md, "locations list and unit setting".)
 
 ## To discuss (before speccing features)
 
