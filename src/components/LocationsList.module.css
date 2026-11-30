@@ -1,0 +1,8 @@
+.LocationsList {
+  list-style: none;
+}
+
+/* A thin divider between rows, in the text colour. */
+.LocationsList__item + .LocationsList__item {
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}

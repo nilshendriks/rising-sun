@@ -1,0 +1,33 @@
+.LocationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 1rem 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.LocationRow__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Same treatment as the city names on the cards. */
+.LocationRow__name {
+  font-size: 20px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+
+.LocationRow__temperature {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.LocationRow__temperature .degree {
+  font-weight: normal;
+}
