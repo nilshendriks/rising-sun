@@ -22,13 +22,23 @@ export default function Home() {
         </svg>
       </div>
       <footer className={styles.footer}>
+        Weather data by{" "}
         <a
           href="https://open-meteo.com/"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Weather data by Open-Meteo.com
+          Open-Meteo.com
+        </a>{" "}
+        (
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CC BY 4.0
         </a>
+        )
       </footer>
     </main>
   );

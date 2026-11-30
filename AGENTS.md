@@ -36,7 +36,8 @@ simple and clear over clever or "production-grade".
 ## Weather data
 
 - Provider: **Open-Meteo** (free, no key, non-commercial use only).
-  Attribution link "Weather data by Open-Meteo.com" must stay visible.
+  The credit "Weather data by Open-Meteo.com (CC BY 4.0)" must stay
+  visible, with links to open-meteo.com and the CC BY 4.0 licence.
 - Only `src/lib/weather/<provider>.ts` knows about the provider. The
   rest of the app uses the `Weather` type and `/api/weather`. This is
   so the provider can be swapped (e.g. Apple WeatherKit later).
