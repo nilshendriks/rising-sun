@@ -6,7 +6,7 @@ const MAX_RESULTS = 8;
 
 // The parts of the Open-Meteo geocoding response we use. Without
 // matches, `results` is missing.
-interface OpenMeteoGeocodingResponse {
+export interface OpenMeteoGeocodingResponse {
   results?: {
     id: number; // GeoNames id
     name: string;
@@ -32,8 +32,12 @@ export async function searchPlaces(query: string): Promise<Place[]> {
   if (!response.ok) {
     throw new Error(`Open-Meteo geocoding failed: ${response.status}`);
   }
-  const data: OpenMeteoGeocodingResponse = await response.json();
+  return toPlaces(await response.json());
+}
 
+// A geocoding response as our places; results without a time zone are
+// dropped (we can't show their time).
+export function toPlaces(data: OpenMeteoGeocodingResponse): Place[] {
   return (data.results ?? []).flatMap((result) =>
     result.timezone
       ? [

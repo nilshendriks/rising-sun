@@ -5,7 +5,7 @@ const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const CACHE_SECONDS = 600;
 
 // The parts of the Open-Meteo forecast response we use.
-interface OpenMeteoResponse {
+export interface OpenMeteoResponse {
   current: {
     temperature_2m: number;
     apparent_temperature: number;
@@ -36,8 +36,12 @@ export async function getWeather(
   if (!response.ok) {
     throw new Error(`Open-Meteo request failed: ${response.status}`);
   }
-  const data: OpenMeteoResponse = await response.json();
+  return toWeather(await response.json(), timeZone);
+}
 
+// A forecast response as our Weather: Fahrenheit added, sunrise and
+// sunset as ISO 8601 with the offset valid at that moment.
+export function toWeather(data: OpenMeteoResponse, timeZone: string): Weather {
   return {
     tempC: data.current.temperature_2m,
     tempF: toFahrenheit(data.current.temperature_2m),
