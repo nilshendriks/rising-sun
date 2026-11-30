@@ -1,5 +1,4 @@
 export interface Weather {
-  timezone: string; // IANA, e.g. "Asia/Tokyo"
   tempC: number;
   tempF: number;
   feelsLikeC: number;

@@ -17,23 +17,28 @@ simple and clear over clever or "production-grade".
 - Node.js 24 (`.nvmrc`, `engines` in `package.json`, `netlify.toml`)
 - Next.js (App Router) + React + TypeScript (strict)
 - Plain CSS Modules, one `.module.css` next to each component
+- System font (`system-ui`, SF on Apple devices); no web fonts
 - Icons: `react-feather`
 - Deployed on Netlify (`netlify.toml`)
 
 ## Layout
 
 - `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
-- `src/app/api/weather/` — our weather route, the only thing the UI calls
+- `src/app/api/weather/` — our weather route
+  (`/api/weather?lat=..&lon=..&tz=..`, `tz` an IANA zone), the only thing
+  the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
 - `src/lib/format.ts` — display formatting (whole-degree temperatures)
-- `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
+- `src/lib/time.ts` — local time in a zone → ISO 8601 with the right offset
+- `src/config/locations.ts` — the locations shown (name, lat, lon, unit, IANA timeZone)
 - `src/components/` — UI components
-- `public/` — static assets, service worker
+- `public/` — static assets
 
 ## Weather data
 
 - Provider: **Open-Meteo** (free, no key, non-commercial use only).
-  Attribution link "Weather data by Open-Meteo.com" must stay visible.
+  The credit "Weather data by Open-Meteo.com (CC BY 4.0)" must stay
+  visible, with links to open-meteo.com and the CC BY 4.0 licence.
 - Only `src/lib/weather/<provider>.ts` knows about the provider. The
   rest of the app uses the `Weather` type and `/api/weather`. This is
   so the provider can be swapped (e.g. Apple WeatherKit later).
