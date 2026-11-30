@@ -66,3 +66,5 @@ simple and clear over clever or "production-grade".
 - When code and this file disagree, flag it rather than silently
   following either one.
 - Delete dead code instead of commenting it out.
+- `TODO.md` is the owner's personal list of manual tasks. Don't act
+  on it or edit it.

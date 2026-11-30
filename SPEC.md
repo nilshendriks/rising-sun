@@ -1,5 +1,7 @@
 # SPEC.md — rising-sun modernisation
 
+This pass is **cleanup, upgrade and API swap only**: no new features
+and no visible UI changes (apart from the Open-Meteo credit link).
 Work through the steps in order. Each step should leave the app
 building (`npm run build`) and working (`npm run dev`). Commit after
 each step. Stop and ask if a step turns out bigger than described.
@@ -102,17 +104,11 @@ browser bundle, then makes a second call to sunrise-sunset.org.
   e.g. `{ name: "Tokyo", lat: 35.69, lon: 139.69, unit: "C" }`.
   The card shows `name` from the config.
 
-## Step 5 — Feels-like as the headline temperature
-
-- `TemperatureDisplay` shows **feels-like** large, with the actual
-  temperature smaller underneath ("actual 12°").
-- Respect the `unit` prop (C/F) for both values.
-
-## Step 6 — Verify
+## Step 5 — Verify
 
 - `npm run build` and `npm run lint` are clean.
-- Both cards show the correct local time, feels-like, actual temp,
-  sunrise and sunset. Spot-check one location against a weather site.
+- Both cards show the correct name, local time, temperature,
+  sunrise and sunset (same UI as before). Spot-check one location against a weather site.
 - No `weatherapi` or `sunrise-sunset` references left in the repo.
 - Open-Meteo attribution link is visible.
 - PWA still installs (manifest + service worker load without errors).
@@ -120,9 +116,17 @@ browser bundle, then makes a second call to sunrise-sunset.org.
 
 ---
 
-## Later (not in this pass)
+## Next: features (after this pass is merged)
 
-- Add/remove place cards from the UI (TODO.md).
+Not part of this pass. Each will get its own spec section when we
+start it.
+
+- Feels-like as the headline temperature; actual temperature smaller.
+  (The route already returns `feelsLikeC`/`feelsLikeF`.)
+- Add/remove place cards from the UI.
+- More features to be specified.
+
+## Later
+
 - 12h/24h toggle.
-- Native iOS app with WeatherKit (separate project; needs Apple
-  Developer Program membership).
+- Native iOS app with WeatherKit (separate project).
