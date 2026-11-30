@@ -2,7 +2,8 @@
   width: 100vw;
   flex: 1 0 auto;
   height: 100%;
-  padding: calc(1rem + env(safe-area-inset-top))
+  /* --card-top-inset: extra room at the top, e.g. under buttons. */
+  padding: calc(1rem + env(safe-area-inset-top) + var(--card-top-inset, 0px))
     calc(1rem + env(safe-area-inset-right))
     calc(3rem + env(safe-area-inset-bottom))
     calc(1rem + env(safe-area-inset-left));

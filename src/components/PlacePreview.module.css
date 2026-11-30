@@ -1,0 +1,65 @@
+/* Full screen, like the main screen. The dialog is the containing block
+   for the sun and the card, and its background is what the sun blends
+   with. */
+.PlacePreview {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--color-backgroud-primary);
+  color: inherit;
+}
+
+.PlacePreview::backdrop {
+  background: var(--color-backgroud-primary);
+}
+
+/* The card fills the dialog, so its number is centred on the sun. Its
+   content starts below the buttons. */
+.PlacePreview__card {
+  display: flex;
+  height: 100%;
+  --card-top-inset: 44px;
+}
+
+/* Above the sun's blend layer. */
+.PlacePreview__actions {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 0.5rem);
+  left: calc(env(safe-area-inset-left) + 0.5rem);
+  right: calc(env(safe-area-inset-right) + 0.5rem);
+  display: flex;
+  justify-content: space-between;
+}
+
+.PlacePreview__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.PlacePreview__add {
+  margin-left: auto;
+  font-weight: 750;
+}
+
+.PlacePreview__credit {
+  position: absolute;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+}
