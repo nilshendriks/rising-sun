@@ -1,25 +1,27 @@
+import type { HourCycle } from "@/lib/preferences";
 import styles from "./DateTimeDisplay.module.css";
 
 interface Props {
   date: Date;
   timeZone: string;
+  hourCycle: HourCycle;
   showDate?: boolean;
-  use24HourFormat?: boolean;
 }
 
 export default function DateTimeDisplay({
   date,
   timeZone,
+  hourCycle,
   showDate = false,
-  use24HourFormat = true,
 }: Props) {
-  // e.g. "Nov 30, 18:45", or "18:45" without the date
+  // e.g. "Nov 30, 18:45" (h23) or "Nov 30, 6:45 PM" (h12); without the
+  // date "18:45" or "6:45 PM"
   const formatted = new Intl.DateTimeFormat("en-US", {
     timeZone,
     ...(showDate && { month: "short", day: "2-digit" }),
-    hour: use24HourFormat ? "2-digit" : "numeric",
+    hour: hourCycle === "h23" ? "2-digit" : "numeric",
     minute: "2-digit",
-    hourCycle: use24HourFormat ? "h23" : "h12",
+    hourCycle,
   }).format(date);
 
   return <span className={styles.DateTimeDisplay}>{formatted}</span>;
