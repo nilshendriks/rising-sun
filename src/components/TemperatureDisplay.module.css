@@ -37,7 +37,7 @@
   left: 0;
   padding-left: calc(var(--number-size) * 0.05);
   font-size: clamp(14px, 3.5vmin, 20px);
-  font-weight: normal;
+  font-weight: 500;
   white-space: nowrap;
   margin: 0;
 }
