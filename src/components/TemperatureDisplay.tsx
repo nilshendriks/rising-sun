@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTemperature } from "@/lib/format";
 import styles from "./TemperatureDisplay.module.css";
 
 interface Props {
@@ -14,7 +15,8 @@ export default function TemperatureDisplay({ temp_c, temp_f, unit }: Props) {
   return (
     <div className={styles.TemperatureDisplay}>
       <p className={styles.TemperatureDisplay__temperature}>
-        {temperature} <span className={styles.degree}>°</span>
+        {formatTemperature(temperature)}
+        <span className={styles.degree}>°</span>
       </p>
     </div>
   );
