@@ -13,24 +13,13 @@
 
   --color-backgroud-primary: var(--color-white);
   --color-text-red: var(--color-jp-red-2-aa);
-
-  --font-mono:
-    ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono",
-    "Roboto Mono", "Oxygen Mono", "Ubuntu Monospace", "Source Code Pro",
-    "Fira Mono", "Droid Sans Mono", "Courier New", monospace;
 }
 
 :root {
-  font-family: Inter, sans-serif;
-  font-feature-settings:
-    "liga" 1,
-    "calt" 1;
-}
-
-@supports (font-variation-settings: normal) {
-  :root {
-    font-family: InterVariable, sans-serif;
-  }
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 * {
