@@ -2,7 +2,10 @@
   width: 100vw;
   flex: 1 0 auto;
   height: 100%;
-  padding: 1rem 1rem 3rem;
+  padding: calc(1rem + env(safe-area-inset-top))
+    calc(1rem + env(safe-area-inset-right))
+    calc(3rem + env(safe-area-inset-bottom))
+    calc(1rem + env(safe-area-inset-left));
   position: relative;
   display: flex;
   flex-direction: column;

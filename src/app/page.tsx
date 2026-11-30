@@ -1,10 +1,12 @@
 import styles from "./page.module.css";
 import DataCredit from "@/components/DataCredit";
 import LocationCards from "@/components/LocationCards";
+import LocationsButton from "@/components/LocationsButton";
 
 export default function Home() {
   return (
     <main className={styles.main}>
+      <LocationsButton />
       <div id="sun">
         <svg width="50vmin" height="50vmin" xmlns="http://www.w3.org/2000/svg">
           <circle cx="25vmin" cy="25vmin" r="25vmin"></circle>
