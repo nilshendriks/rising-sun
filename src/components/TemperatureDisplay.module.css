@@ -48,6 +48,13 @@
   border-radius: 8px;
 }
 
+/* The part that rotates during a flip: label and number together. The
+   label is positioned against this box. */
+.TemperatureDisplay__face {
+  display: block;
+  position: relative;
+}
+
 .TemperatureDisplay__temperature {
   display: block;
   font-size: var(--number-size);

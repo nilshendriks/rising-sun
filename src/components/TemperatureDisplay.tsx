@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { formatTemperature } from "@/lib/format";
 import styles from "./TemperatureDisplay.module.css";
+
+// Each half of the flip (0° → 90°, then 90° → 0°); about 400 ms in total.
+const HALF_FLIP_MS = 200;
 
 interface Props {
   feelsLike: number; // in the card's unit
@@ -11,6 +15,8 @@ interface Props {
 
 export default function TemperatureDisplay({ feelsLike, actual }: Props) {
   const [showActual, setShowActual] = useState(false);
+  const faceRef = useRef<HTMLSpanElement>(null);
+  const flipping = useRef(false);
 
   const value = formatTemperature(showActual ? actual : feelsLike);
   const label = showActual ? "actual" : "feels like";
@@ -19,18 +25,60 @@ export default function TemperatureDisplay({ feelsLike, actual }: Props) {
     ? `Actual ${value} ${degrees}. Show feels-like temperature.`
     : `Feels like ${value} ${degrees}. Show actual temperature.`;
 
+  async function flip() {
+    const face = faceRef.current;
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!face || reduceMotion) {
+      setShowActual((current) => !current);
+      return;
+    }
+
+    // Ignore taps while a flip is running, so it can't end up stuck
+    // mid-rotation or showing the wrong label.
+    if (flipping.current) return;
+    flipping.current = true;
+
+    try {
+      await face.animate(
+        [
+          { transform: "perspective(600px) rotateY(0deg)" },
+          { transform: "perspective(600px) rotateY(90deg)" },
+        ],
+        { duration: HALF_FLIP_MS, easing: "ease-in" },
+      ).finished;
+
+      // Swap the content while it's edge-on, before the next frame.
+      flushSync(() => setShowActual((current) => !current));
+
+      await face.animate(
+        [
+          { transform: "perspective(600px) rotateY(90deg)" },
+          { transform: "perspective(600px) rotateY(0deg)" },
+        ],
+        { duration: HALF_FLIP_MS, easing: "ease-out" },
+      ).finished;
+    } finally {
+      flipping.current = false;
+    }
+  }
+
   return (
     <div className={styles.TemperatureDisplay}>
       <button
         type="button"
         className={styles.TemperatureDisplay__block}
         aria-label={ariaLabel}
-        onClick={() => setShowActual((current) => !current)}
+        onClick={flip}
       >
-        <span className={styles.TemperatureDisplay__label}>{label}</span>
-        <span className={styles.TemperatureDisplay__temperature}>
-          {value}
-          <span className={styles.degree}>°</span>
+        <span ref={faceRef} className={styles.TemperatureDisplay__face}>
+          <span className={styles.TemperatureDisplay__label}>{label}</span>
+          <span className={styles.TemperatureDisplay__temperature}>
+            {value}
+            <span className={styles.degree}>°</span>
+          </span>
         </span>
       </button>
     </div>
