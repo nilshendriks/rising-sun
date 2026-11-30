@@ -45,8 +45,8 @@ simple and clear over clever or "production-grade".
 - `src/lib/useIntro.ts` — whether the main screen's intro (sun rising,
   names moving in) still has to play: once per visit, kept across
   client-side navigation, reset by a reload
-- `src/config/locations.ts` — the default locations (id slug, name, lat,
-  lon, IANA timeZone)
+- `src/config/locations.ts` — the `Location` type and the default
+  locations (GeoNames ids `gn-<id>`, as in search results)
 - `src/components/` — UI components; `DataCredit` is the Open-Meteo
   credit used on every screen with weather data; `MainScreen` is the
   main screen's `<main>`, marked `data-intro="skip"` after the intro

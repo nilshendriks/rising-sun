@@ -3,7 +3,7 @@
 export type LocationKind = "place" | "current";
 
 export interface Location {
-  id: string; // URL-safe slug, e.g. "tokyo"; also the card's DOM id
+  id: string; // "gn-<GeoNames id>", as in search results; also the card's DOM id
   kind: LocationKind;
   name: string;
   region?: string; // for display, e.g. "Limburg" (search results)
@@ -13,22 +13,28 @@ export interface Location {
   timeZone: string; // IANA, e.g. "Asia/Tokyo"
 }
 
-// The default list, until the user adds or removes a location.
+// The default list, until the user adds or removes a location. Same ids
+// and coordinates as GeoNames search results, so searching them finds
+// them as already in the list.
 export const locations: Location[] = [
   {
-    id: "tokyo",
+    id: "gn-1850147",
     kind: "place",
     name: "Tokyo",
-    lat: 35.69,
-    lon: 139.69,
+    region: "Tokyo",
+    country: "Japan",
+    lat: 35.6895,
+    lon: 139.69171,
     timeZone: "Asia/Tokyo",
   },
   {
-    id: "amsterdam",
+    id: "gn-2759794",
     kind: "place",
     name: "Amsterdam",
-    lat: 52.37,
-    lon: 4.89,
+    region: "North Holland",
+    country: "The Netherlands",
+    lat: 52.37403,
+    lon: 4.88969,
     timeZone: "Europe/Amsterdam",
   },
 ];
