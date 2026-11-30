@@ -37,6 +37,8 @@
 
 - Sun times just after midnight: for up to 10 minutes after local midnight, a location can still show the previous day's sunrise/sunset because of the 10-minute weather cache. Fix e.g. by making the cache expire at the location's next midnight, or by dropping sun times that aren't for today.
 
+- Search ranking: "Sittard" also shows three small German villages. Keep them, but order better: bigger places first (population is in the geocoding result), and places in the user's own country first (country from the device time zone / language region).
+
 ### Design ideas
 
 - Moon at night: show a moon instead of the sun when it's night at the location (sunset → sunrise, data already available). Open questions:
