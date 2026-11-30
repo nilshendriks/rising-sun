@@ -14,6 +14,7 @@ simple and clear over clever or "production-grade".
 
 ## Stack
 
+- Node.js 24 (`.nvmrc`, `engines` in `package.json`, `netlify.toml`)
 - Next.js (App Router) + React + TypeScript (strict)
 - Plain CSS Modules, one `.module.css` next to each component
 - Icons: `react-feather`
@@ -24,6 +25,7 @@ simple and clear over clever or "production-grade".
 - `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
 - `src/app/api/weather/` — our weather route, the only thing the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
+- `src/lib/format.ts` — display formatting (whole-degree temperatures)
 - `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
 - `src/components/` — UI components
 - `public/` — static assets, service worker
