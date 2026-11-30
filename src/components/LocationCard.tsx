@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sunrise, Sunset } from "react-feather";
 import type { Location } from "@/config/locations";
 import type { Weather } from "@/lib/weather/types";
@@ -10,16 +10,55 @@ import styles from "./LocationCard.module.css";
 
 // Matches the 1s SunBottomToCenter animation in globals.css.
 const REVEAL_DELAY_MS = 1000;
+const MINUTE_MS = 60_000;
+
+// The clock: the current minute, updated at each minute boundary and
+// when the page becomes visible again (background tabs throttle timers).
+function subscribeToMinute(onChange: () => void) {
+  let timer: ReturnType<typeof setTimeout>;
+  function scheduleNextMinute() {
+    timer = setTimeout(
+      () => {
+        onChange();
+        scheduleNextMinute();
+      },
+      MINUTE_MS - (Date.now() % MINUTE_MS),
+    );
+  }
+  function onVisibilityChange() {
+    if (document.visibilityState === "visible") onChange();
+  }
+
+  scheduleNextMinute();
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+  };
+}
+
+function getCurrentMinute(): number {
+  return Math.floor(Date.now() / MINUTE_MS);
+}
+
+// No clock in the server HTML: the page is prerendered at build time.
+function getServerMinute(): null {
+  return null;
+}
 
 interface Props {
   location: Location;
 }
 
 export default function LocationCard({ location }: Props) {
-  const { name, lat, lon, unit } = location;
+  const { name, lat, lon, unit, timeZone } = location;
   const [weather, setWeather] = useState<Weather | null>(null);
   const [error, setError] = useState(false);
-  const [now, setNow] = useState(() => new Date());
+  const minute = useSyncExternalStore(
+    subscribeToMinute,
+    getCurrentMinute,
+    getServerMinute,
+  );
   const [revealed, setRevealed] = useState(false);
 
   // Fetch the weather for this location.
@@ -46,12 +85,6 @@ export default function LocationCard({ location }: Props) {
     };
   }, [name, lat, lon]);
 
-  // Tick the clock every second.
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(interval);
-  }, []);
-
   // Show the temperature once the sun animation has finished.
   useEffect(() => {
     const timer = setTimeout(() => setRevealed(true), REVEAL_DELAY_MS);
@@ -64,8 +97,12 @@ export default function LocationCard({ location }: Props) {
     <div className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
-        {weather && (
-          <DateTimeDisplay date={now} timeZone={weather.timezone} showDate />
+        {minute !== null && (
+          <DateTimeDisplay
+            date={new Date(minute * MINUTE_MS)}
+            timeZone={timeZone}
+            showDate
+          />
         )}
         {error && <span>Weather unavailable</span>}
       </div>

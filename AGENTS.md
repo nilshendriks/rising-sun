@@ -26,7 +26,7 @@ simple and clear over clever or "production-grade".
 - `src/app/api/weather/` — our weather route, the only thing the UI calls
 - `src/lib/weather/` — provider code and the shared `Weather` type
 - `src/lib/format.ts` — display formatting (whole-degree temperatures)
-- `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
+- `src/config/locations.ts` — the locations shown (name, lat, lon, unit, IANA timeZone)
 - `src/components/` — UI components
 - `public/` — static assets
 
