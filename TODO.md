@@ -27,6 +27,8 @@
   - Possibly: managing place cards, an About/credits page (in addition to, not instead of, the on-screen data attribution)
   - Theme (brainstorm): default → 3D faceted; flat → the current look; kookizu tribute → later. Mostly changes how the sun is drawn; the shared-sun + blend-mode setup and the flip must work in every theme.
 
+- Weather refresh while the app stays open: the client cache only refreshes when a card/row mounts. Refresh when the app becomes visible again (`visibilitychange`) and every ~10 minutes while open, so a home-screen app left open doesn't show stale weather.
+
 ### Design ideas
 
 - Moon at night: show a moon instead of the sun when it's night at the location (sunset → sunrise, data already available). Open questions:
