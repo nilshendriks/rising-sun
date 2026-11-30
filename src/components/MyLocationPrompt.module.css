@@ -1,0 +1,55 @@
+/* Centred on the sun like the temperature, and narrow enough to stay on
+   it, so the sun's blend shows it white on red. */
+.MyLocationPrompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 40vmin;
+  min-width: 11rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.MyLocationPrompt__title {
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.MyLocationPrompt__hint {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+/* A quiet outlined button, 44px high. */
+.MyLocationPrompt__button {
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border: 2px solid currentColor;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.MyLocationPrompt__link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.MyLocationPrompt__button:focus-visible,
+.MyLocationPrompt__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

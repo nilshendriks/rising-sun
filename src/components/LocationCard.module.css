@@ -39,6 +39,11 @@
   margin-top: auto;
 }
 
+/* My Location without a position: no sun times, layout unchanged. */
+.LocationCard__suninfo[hidden] {
+  visibility: hidden;
+}
+
 .LocationCard__suninfo div {
   display: flex;
   gap: 4px;

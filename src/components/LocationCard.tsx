@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { Sunrise, Sunset } from "react-feather";
 import type { Location } from "@/config/locations";
 import { useMinute } from "@/lib/useMinute";
+import { useMyLocation } from "@/lib/useMyLocation";
 import { usePreferences } from "@/lib/usePreferences";
 import { useWeather } from "@/lib/useWeather";
 import { hasCurrentSunTimes } from "@/lib/weatherFreshness";
 import DateTimeDisplay from "./DateTimeDisplay";
+import MyLocationPrompt from "./MyLocationPrompt";
 import TemperatureDisplay from "./TemperatureDisplay";
 import styles from "./LocationCard.module.css";
 
@@ -24,6 +26,12 @@ export default function LocationCard({ location, playIntro }: Props) {
   const preferences = usePreferences();
   const { weather, error } = useWeather(location);
   const now = useMinute();
+  const myLocation = useMyLocation();
+  // My Location without a position: no weather; the prompt instead.
+  const waitingForPosition =
+    location.kind === "current" && myLocation.status !== "ready"
+      ? myLocation.status
+      : null;
   const [revealed, setRevealed] = useState(!playIntro);
 
   // During the intro, show the temperature once the sun has risen.
@@ -48,7 +56,7 @@ export default function LocationCard({ location, playIntro }: Props) {
     <div id={id} className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
-        {now && preferences && (
+        {now && preferences && waitingForPosition !== "checking" && (
           <DateTimeDisplay
             date={now}
             timeZone={timeZone}
@@ -58,7 +66,10 @@ export default function LocationCard({ location, playIntro }: Props) {
         )}
         {error && <span>Weather unavailable</span>}
       </div>
-      {revealed && weather && preferences && (
+      {revealed && waitingForPosition && (
+        <MyLocationPrompt status={waitingForPosition} />
+      )}
+      {revealed && weather && preferences && !waitingForPosition && (
         <TemperatureDisplay
           feelsLike={
             preferences.unit === "C" ? weather.feelsLikeC : weather.feelsLikeF
@@ -67,7 +78,10 @@ export default function LocationCard({ location, playIntro }: Props) {
           unit={preferences.unit}
         />
       )}
-      <div className={styles.LocationCard__suninfo}>
+      <div
+        className={styles.LocationCard__suninfo}
+        hidden={waitingForPosition !== null}
+      >
         <div>
           <Sunrise />{" "}
           {sunTimes && preferences ? (

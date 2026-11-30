@@ -17,9 +17,6 @@ export default function LocationsList({
 }: Props) {
   const locations = useLocations();
   const listRef = useRef<HTMLUListElement>(null);
-  // The last location (and later "My Location") can't be removed.
-  const canRemove = locations.length > 1;
-
   function remove(id: string, index: number) {
     if (!removeLocation(id)) return;
     // Keep keyboard focus in the list: the next row's remove button,
@@ -32,6 +29,11 @@ export default function LocationsList({
     });
   }
 
+  // A row's position among the rows with a remove button.
+  function removableIndex(index: number): number {
+    return locations.slice(0, index).filter((l) => l.kind === "place").length;
+  }
+
   return (
     <ul ref={listRef} className={styles.LocationsList}>
       {locations.map((location, index) => (
@@ -40,8 +42,9 @@ export default function LocationsList({
             location={location}
             editing={editing}
             onRemove={
-              canRemove && location.kind !== "current"
-                ? () => remove(location.id, index)
+              // Every place can be removed; My Location never.
+              location.kind === "place"
+                ? () => remove(location.id, removableIndex(index))
                 : undefined
             }
           />

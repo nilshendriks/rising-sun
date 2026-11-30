@@ -49,3 +49,24 @@
 .LocationRow__temperature .degree {
   font-weight: normal;
 }
+
+/* My Location: "Use my location", a quiet outlined button. */
+.LocationRow__action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 2px solid currentColor;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* My Location: "Locating…" / "Not available". */
+.LocationRow__status {
+  flex: none;
+  color: var(--color-text-red, red);
+}

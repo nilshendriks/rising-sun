@@ -1,16 +1,17 @@
-import type { Location } from "@/config/locations";
+import type { Location, PlaceLocation } from "@/config/locations";
 
 // The rules for the user's list of locations, as pure functions (no
 // storage), so they can be tested. locationsStore.ts applies them to
 // localStorage.
 
-// A stored list (JSON, or null when nothing is stored) as locations:
-// invalid entries and duplicate ids are dropped; the default list when
-// nothing valid is left.
+// A stored list (JSON, or null when nothing is stored) as places:
+// invalid entries, duplicate ids and "current" entries (My Location isn't
+// stored in the list) are dropped. An empty list is a valid choice (all
+// places removed); invalid data falls back to the default list.
 export function parseLocations(
   raw: string | null,
-  defaults: Location[],
-): Location[] {
+  defaults: PlaceLocation[],
+): PlaceLocation[] {
   if (raw === null) return defaults;
   let parsed: unknown;
   try {
@@ -19,38 +20,42 @@ export function parseLocations(
     return defaults; // invalid JSON
   }
   if (!Array.isArray(parsed)) return defaults;
+  if (parsed.length === 0) return []; // all places removed
 
-  const valid: Location[] = [];
+  const valid: PlaceLocation[] = [];
   for (const entry of parsed) {
-    const location = toLocation(entry);
+    const location = toPlace(entry);
     if (location && !valid.some((l) => l.id === location.id)) {
       valid.push(location);
     }
   }
+  // Entries, but none usable: treat as invalid data.
   return valid.length > 0 ? valid : defaults;
 }
 
 // The list with the location appended; the same list if its id is
 // already there.
-export function withLocation(list: Location[], location: Location): Location[] {
+export function withLocation<T extends Location>(list: T[], location: T): T[] {
   return list.some((l) => l.id === location.id) ? list : [...list, location];
 }
 
 // The list without the location, or null when it can't be removed: not
-// in the list, the last one, or the device's own location.
-export function withoutLocation(
-  list: Location[],
+// in the list, or the device's own location. Every place can be
+// removed, the last one too (My Location is always there).
+export function withoutLocation<T extends Location>(
+  list: T[],
   id: string,
-): Location[] | null {
+): T[] | null {
   const location = list.find((l) => l.id === id);
-  if (!location || location.kind === "current" || list.length <= 1) {
+  if (!location || location.kind === "current") {
     return null;
   }
   return list.filter((l) => l.id !== id);
 }
 
-// A stored entry as a Location, or null if it isn't a valid one.
-function toLocation(entry: unknown): Location | null {
+// A stored entry as a place, or null if it isn't a valid one (or is a
+// "current" entry, which doesn't belong in the list).
+function toPlace(entry: unknown): PlaceLocation | null {
   if (typeof entry !== "object" || entry === null) return null;
   const {
     id,
@@ -64,7 +69,7 @@ function toLocation(entry: unknown): Location | null {
   } = entry as Record<string, unknown>;
 
   if (typeof id !== "string" || !/^[a-z0-9-]+$/.test(id)) return null;
-  if (kind !== "place" && kind !== "current") return null;
+  if (kind !== "place") return null;
   if (typeof name !== "string" || name.trim() === "") return null;
   if (!isNumberWithin(lat, 90)) return null;
   if (!isNumberWithin(lon, 180)) return null;
@@ -72,7 +77,7 @@ function toLocation(entry: unknown): Location | null {
 
   return {
     id,
-    kind,
+    kind: "place",
     name,
     ...(typeof region === "string" && region && { region }),
     ...(typeof country === "string" && country && { country }),

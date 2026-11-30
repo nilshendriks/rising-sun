@@ -24,7 +24,10 @@ export default function LocationsScreen() {
   // After Done, focus goes back to the ••• button.
   const [leftEditMode, setLeftEditMode] = useState(false);
   const doneRef = useRef<HTMLButtonElement>(null);
-  const addedIds = locations.map((location) => location.id);
+  // Places already in the list (My Location isn't a search result).
+  const addedIds = locations
+    .filter((location) => location.kind === "place")
+    .map((location) => location.id);
 
   return (
     <>

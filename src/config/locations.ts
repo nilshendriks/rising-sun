@@ -1,22 +1,35 @@
-// "place": a place the user added (or a default). "current": the
-// device's own location (later; can never be removed).
-export type LocationKind = "place" | "current";
-
-export interface Location {
-  id: string; // "gn-<GeoNames id>", as in search results; also the card's DOM id
-  kind: LocationKind;
+interface LocationBase {
+  id: string; // also the card's DOM id
   name: string;
   region?: string; // for display, e.g. "Limburg" (search results)
   country?: string; // for display, e.g. "Netherlands" (search results)
-  lat: number;
-  lon: number;
   timeZone: string; // IANA, e.g. "Asia/Tokyo"
 }
 
-// The default list, until the user adds or removes a location. Same ids
+// A place in the user's list (or a default). id: "gn-<GeoNames id>", as
+// in search results.
+export interface PlaceLocation extends LocationBase {
+  kind: "place";
+  lat: number;
+  lon: number;
+}
+
+// My Location: the device's own position, never removable and not
+// stored in the list. id "current"; coordinates (rounded) only once
+// known, otherwise its card and row invite the user to share it.
+export interface CurrentLocation extends LocationBase {
+  kind: "current";
+  lat?: number;
+  lon?: number;
+}
+
+export type Location = PlaceLocation | CurrentLocation;
+
+// The default places, until the user adds or removes one. My Location
+// isn't in this list: useLocations() puts it in front. Same ids
 // and coordinates as GeoNames search results, so searching them finds
 // them as already in the list.
-export const locations: Location[] = [
+export const locations: PlaceLocation[] = [
   {
     id: "gn-1850147",
     kind: "place",
@@ -26,15 +39,5 @@ export const locations: Location[] = [
     lat: 35.6895,
     lon: 139.69171,
     timeZone: "Asia/Tokyo",
-  },
-  {
-    id: "gn-2759794",
-    kind: "place",
-    name: "Amsterdam",
-    region: "North Holland",
-    country: "The Netherlands",
-    lat: 52.37403,
-    lon: 4.88969,
-    timeZone: "Europe/Amsterdam",
   },
 ];

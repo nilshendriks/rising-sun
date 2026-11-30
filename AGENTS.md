@@ -46,12 +46,26 @@ timeZone }`)
   Choices made in the ••• menu are stored in `localStorage`
   (`"rising-sun:unit"`, `"rising-sun:hourCycle"`) and applied on top of
   the device defaults
-- `src/lib/locationsStore.ts` — the user's list in `localStorage`
+- `src/lib/locationsStore.ts` — the user's places in `localStorage`
   (`"rising-sun:locations"`), with the config as the default list;
-  `addLocation` / `removeLocation` (never the last one or
-  `kind: "current"`), a thin wrapper around the pure rules in
-  `src/lib/locationsList.ts`. `src/lib/useLocations.ts` — the hook; pages
-  get their locations only through it, never from the config directly
+  `addLocation` / `removeLocation` (every place is removable, the last
+  one too; `[]` is a valid stored list), a thin wrapper around the pure
+  rules in `src/lib/locationsList.ts`. `src/lib/useLocations.ts` — the
+  hook: My Location first, then the places; pages get their locations
+  only through it, never from the config directly
+- My Location (`id: "current"`, `kind: "current"`, name "My Location"):
+  always there, never removable, **not stored in the places list**. Its
+  time zone is the device's own. State and rules in
+  `src/lib/myLocationState.ts` (pure, tested: statuses `checking`,
+  `idle`, `locating`, `ready`, `denied`, `unavailable`; rounding;
+  15-minute refresh); `src/lib/myLocationStore.ts` runs them in the
+  browser, `useMyLocation()` is the hook. The location prompt only
+  comes from the "Use my location" / "Try again" buttons
+  (`requestMyLocation()`); otherwise a new position is only fetched when
+  permission is already granted (on open, and when visible again after
+  15+ minutes). Coordinates are rounded to 2 decimals (~1 km) before
+  they're used or stored (`"rising-sun:myLocation"`), and only go to our
+  own weather route. No continuous tracking.
 - `src/lib/usePlaceSearch.ts` — debounced place search via `/api/geocode`,
   ranked by `src/lib/rankPlaces.ts` (device time zone first, then
   population)
@@ -63,13 +77,15 @@ timeZone }`)
 - `src/lib/useIntro.ts` — whether the main screen's intro (sun rising,
   names moving in) still has to play: once per visit, kept across
   client-side navigation, reset by a reload
-- `src/config/locations.ts` — the `Location` type and the default
-  locations (GeoNames ids `gn-<id>`, as in search results). `kind` is
-  `"place"`; `"current"` (My Location, never removable) comes later
+- `src/config/locations.ts` — the `Location` types (`PlaceLocation`,
+  always with coordinates; `CurrentLocation`, coordinates only once
+  known) and the default places: Tokyo only (GeoNames id `gn-1850147`,
+  as in search results)
 - `src/components/` — UI components; `DataCredit` is the Open-Meteo
   credit used on every screen with weather data; `MainScreen` is the
   main screen's `<main>`, marked `data-intro="skip"` after the intro;
-  `Sun` is the sun behind the cards (main screen and the preview)
+  `Sun` is the sun behind the cards (main screen and the preview);
+  `MyLocationPrompt` is My Location's card without a position
 - `public/` — static assets
 
 ## Weather data
