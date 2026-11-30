@@ -31,13 +31,9 @@
   - Possibly: managing place cards, an About/credits page (in addition to, not instead of, the on-screen data attribution)
   - Theme (brainstorm): default → 3D faceted; flat → the current look; kookizu tribute → later. Mostly changes how the sun is drawn; the shared-sun + blend-mode setup and the flip must work in every theme.
 
-- Weather refresh while the app stays open: the client cache only refreshes when a card/row mounts. Refresh when the app becomes visible again (`visibilitychange`) and every ~10 minutes while open, so a home-screen app left open doesn't show stale weather.
 
-- Tests (own small round, after place cards, before moon/themes): add a test runner (e.g. Vitest or Node's built-in `node:test`) with unit tests for the pure logic that's easy to break unnoticed: `localTimeToIso` (DST cases from the foundations spec), `devicePreferences` (the language/time-zone table from the units spec), `formatTemperature`, the locations store rules (default list, no duplicates, never remove the last / "current"), and the geocoding/weather normalisation. Add `npm test` to AGENTS.md so agents run it with every change.
 
-- Sun times just after midnight: for up to 10 minutes after local midnight, a location can still show the previous day's sunrise/sunset because of the 10-minute weather cache. Fix e.g. by making the cache expire at the location's next midnight, or by dropping sun times that aren't for today.
 
-- Search ranking: "Sittard" also shows three small German villages. Keep them, but order better: bigger places first (population is in the geocoding result), and places in the user's own country first (country from the device time zone / language region).
 
 ### Design ideas
 
