@@ -5,10 +5,9 @@ import { locations } from "@/config/locations";
 export default function Home() {
   return (
     <main className={styles.main}>
-
       <div id="sun">
         <svg width="50vmin" height="50vmin" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="25vmin" cy="25vmin" r="25vmin" ></circle>
+          <circle cx="25vmin" cy="25vmin" r="25vmin"></circle>
         </svg>
       </div>
 
@@ -23,7 +22,11 @@ export default function Home() {
         </svg>
       </div>
       <footer className={styles.footer}>
-        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+        <a
+          href="https://open-meteo.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           Weather data by Open-Meteo.com
         </a>
       </footer>

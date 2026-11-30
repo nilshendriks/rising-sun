@@ -1,4 +1,3 @@
-
 "use client";
 
 import styles from "./TemperatureDisplay.module.css";
@@ -10,7 +9,7 @@ interface Props {
 }
 
 export default function TemperatureDisplay({ temp_c, temp_f, unit }: Props) {
-  const temperature = unit === "C" ? temp_c : temp_f ?? temp_c;
+  const temperature = unit === "C" ? temp_c : (temp_f ?? temp_c);
 
   return (
     <div className={styles.TemperatureDisplay}>
