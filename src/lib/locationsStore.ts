@@ -5,6 +5,7 @@ import {
 import {
   parseLocations,
   withLocation,
+  withLocationMoved,
   withoutLocation,
 } from "@/lib/locationsList";
 
@@ -51,6 +52,13 @@ export function getDefaultLocations(): PlaceLocation[] {
 export function addLocation(location: PlaceLocation) {
   const list = getLocations();
   const updated = withLocation(list, location);
+  if (updated !== list) store(updated);
+}
+
+// Moves a place to another position among the places (0 = first).
+export function moveLocation(id: string, toIndex: number) {
+  const list = getLocations();
+  const updated = withLocationMoved(list, id, toIndex);
   if (updated !== list) store(updated);
 }
 

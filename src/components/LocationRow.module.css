@@ -70,3 +70,24 @@
   flex: none;
   color: var(--color-text-red, red);
 }
+
+/* Edit mode: drag handle on the right, 44px. touch-action: none, so a
+   touch on the handle drags instead of scrolling (the rest of the row
+   still scrolls the list). */
+.LocationRow__handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}

@@ -1,0 +1,45 @@
+.SwipeToDelete {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Behind the row, on the right; revealed when the row slides left. */
+.SwipeToDelete__delete {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 80px;
+  border: 0;
+  background: var(--color-jp-red-2-aa, red);
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.SwipeToDelete__delete:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+/* The row itself: covers the button until it slides. Vertical movement
+   scrolls the page; horizontal movement is the swipe. */
+.SwipeToDelete__content {
+  position: relative;
+  background: var(--color-backgroud-primary);
+  touch-action: pan-y;
+  transition: transform 200ms ease-out;
+}
+
+/* Following the finger: no easing. */
+.SwipeToDelete__content[data-dragging] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .SwipeToDelete__content {
+    transition: none;
+  }
+}

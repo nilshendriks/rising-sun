@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MinusCircle } from "react-feather";
+import { Menu, MinusCircle } from "react-feather";
 import type { Location } from "@/config/locations";
 import { formatTemperature, formatTime, temperatureLabel } from "@/lib/format";
 import { requestMyLocation } from "@/lib/myLocationStore";
@@ -18,6 +18,8 @@ interface Props {
   // given (never for My Location).
   editing?: boolean;
   onRemove?: () => void;
+  // Edit mode: a drag handle on the right (sortable places).
+  dragHandleRef?: (element: Element | null) => void;
 }
 
 // One row of the locations list: name and local time, feels-like
@@ -29,6 +31,7 @@ export default function LocationRow({
   location,
   editing = false,
   onRemove,
+  dragHandleRef,
 }: Props) {
   const { id, name, timeZone } = location;
   const preferences = usePreferences();
@@ -123,6 +126,16 @@ export default function LocationRow({
           </button>
         )}
         {content}
+        {editing && dragHandleRef && (
+          <button
+            ref={dragHandleRef}
+            type="button"
+            className={styles.LocationRow__handle}
+            aria-label={`Reorder ${name}`}
+          >
+            <Menu aria-hidden="true" />
+          </button>
+        )}
       </div>
     );
   }
