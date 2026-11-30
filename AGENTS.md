@@ -8,8 +8,9 @@ an iPhone home screen.
 This web app is a **prototype** for a later native iOS app. Favour
 simple and clear over clever or "production-grade".
 
-> The app is being modernised. Work through `SPEC.md` step by step;
-> it is the source of truth for planned changes.
+> Planned work lives in `SPEC.md`. Work through it step by step; it is
+> the source of truth for the current change. Finished specs are
+> archived in `docs/specs/` for reference only.
 
 ## Stack
 

@@ -1,133 +1,107 @@
-# SPEC.md — rising-sun modernisation
+# SPEC.md — feature: temperature display
 
-This pass is **cleanup, upgrade and API swap only**: no new features
-and no visible UI changes (apart from the Open-Meteo credit link).
-Work through the steps in order. Each step should leave the app
-building (`npm run build`) and working (`npm run dev`). Commit after
-each step. Stop and ask if a step turns out bigger than described.
+Branch: `feature/temperature`. Work through the steps in order. Each
+step should leave the app building (`npm run build`), linting
+(`npm run lint`) and working (`npm run dev`). Run `npm run format`
+before committing. Commit after each step. Stop and ask if a step turns
+out bigger than described.
 
-## Context and decisions
+## Goal
 
-- This Next.js app is a **prototype** for a later native iOS app
-  (possibly paid, App Store). Keep it simple. Don't over-engineer.
-- **Weather provider: Open-Meteo** (free, no API key, non-commercial
-  use only, same as the Go test project). The future paid iOS app will
-  use Apple WeatherKit instead, so all provider-specific code lives in
-  one module that can be swapped out.
+The card shows the **feels-like** temperature as the main number, with
+a small label saying what it is. Tapping it flips to the **actual**
+temperature and back. Temperatures are shown as whole degrees.
+
+## How the page is built (read before starting)
+
+- The red sun is **one shared SVG** (`#sun` in `page.tsx`), not part of
+  a card. A white `#fake-sun` sits on top with `mix-blend-mode:
+  difference`; together they produce the red sun with a white number on
+  it. The sun also pulses (`ScaleSun`, scale 1 → 1.5, 8s, infinite).
+- Each `LocationCard` places its number (`TemperatureDisplay`)
+  absolutely in the centre, over the shared sun. Cards scroll sideways.
+- So the tap target and the flip animation belong to **each card's
+  temperature block**, not to the sun SVG. The sun itself never flips.
+- `#fake-sun` has `pointer-events: none`, so taps reach the cards.
+  Keep it that way.
+
+## Decisions
+
+- Main number: feels-like. Secondary: actual, shown only after a tap.
+- Label under the number: `feels like` or `actual`. Always visible.
+- Tap works even when both values round to the same number: the label
+  changes, the number stays the same. Never disable the tap.
+- Flip state is per card, not remembered: every load starts on
+  feels-like.
+- Rounding: to the nearest whole degree, for display only. The API
+  route and `Weather` type keep decimals.
 
 ---
 
-## Step 1 — Housekeeping
+## Step 1 — Whole-degree formatting
 
-- Delete the unused `src/components/SunInfo.tsx`, its CSS module and
-  `src/components/TimeDisplay.tsx`.
-- Remove commented-out code in `page.tsx`, `layout.tsx` and
-  `LocationCard.tsx`.
-- Make sure `.DS_Store`, `tsconfig.tsbuildinfo`, `.next/` and
-  `.env*.local` are in `.gitignore`. Untrack any of them that are
-  committed.
-- `package.json` scripts: `dev` → `next dev`. Add
-  `dev:lan` → `next dev -H 0.0.0.0` (replaces the hard-coded
-  `192.168.2.89`).
-- Replace the boilerplate README with a short one: what the app is,
-  how to run it, which weather provider it uses.
+- Add `src/lib/format.ts` with
+  `formatTemperature(value: number): string`, using
+  `Intl.NumberFormat("en-US", { maximumFractionDigits: 0,
+  signDisplay: "negative" })`, so -0.4 shows as `0`, not `-0`.
+- Use it in `TemperatureDisplay`. Keep the current markup and look
+  (including the separate `°` span); only the number changes.
+- Done when: the card shows a whole number. Check a few values in
+  the browser console or a quick script: `9.5 → 10`, `9.4 → 9`,
+  `-0.4 → 0`, `-2.5 → -3`.
 
-## Step 2 — Upgrade to the latest Next.js
+## Step 2 — Feels-like as the main number, with label
 
-- Upgrade `next`, `react`, `react-dom`, the matching `@types/*`, and
-  `eslint-config-next` to the latest stable versions. Use the official
-  codemod: `npx @next/codemod@latest upgrade latest`.
-- `next lint` no longer exists: switch `lint` to run ESLint directly
-  with a flat config (`eslint.config.mjs`), and remove `.eslintrc.json`.
-- Check `tsconfig.json` and `next.config.mjs` against the codemod's
-  output.
-- Check that the Netlify config still builds Next.js correctly
-  (current Netlify Next.js runtime; `publish` setting; Node ≥ 20).
-- Done when: `npm run build` and `npm run lint` pass with no errors,
-  and both cards render.
+- `TemperatureDisplay` props become `{ feelsLike: number; actual:
+  number }`, already in the card's unit. `LocationCard` picks C or F
+  values from `weather` based on `location.unit`. Drop the old
+  `temp_c` / `temp_f` / `unit` props.
+- Show `feelsLike` as the big number, with a small label `feels like`
+  directly under it.
+- The label is part of the temperature block, so it gets the same
+  blend-mode treatment as the number and stays readable on the sun.
+  Size about `clamp(14px, 3.5vmin, 20px)`, same font, normal weight.
+- Check it while the sun pulses (scale 1.5) and in dark mode: label
+  and number must stay readable throughout.
 
-## Step 3 — Switch to Open-Meteo, one call, behind our own route
+## Step 3 — Tap to flip (no animation yet)
 
-Problem: the client calls weatherapi.com with an API key in the
-browser bundle, then makes a second call to sunrise-sunset.org.
+- The temperature block becomes a `<button type="button">` with
+  browser button styling reset (no border, background or padding; same
+  look as before). Keep its position exactly centred on the sun.
+- Local state in `TemperatureDisplay` (or `LocationCard`):
+  `showActual`, default `false`. Click toggles it.
+- Shows `actual` + label `actual` when toggled, `feelsLike` +
+  `feels like` otherwise.
+- Accessibility:
+  - `aria-label`, e.g. "Feels like 7 degrees. Show actual temperature."
+    / "Actual 10 degrees. Show feels-like temperature."
+  - Works with keyboard (Enter/Space, native to `<button>`).
+  - Visible `:focus-visible` outline that stays readable on the sun.
+- Done when: tapping toggles per card only, and both cards work.
 
-- **Provider module** `src/lib/weather/openMeteo.ts` exporting
-  `getWeather(lat: number, lon: number): Promise<Weather>`. It is the
-  only file that knows about Open-Meteo.
-  - One request to `https://api.open-meteo.com/v1/forecast` with
-    `current=temperature_2m,apparent_temperature`,
-    `daily=sunrise,sunset`, `timezone=auto`, `forecast_days=1`.
-  - Check the real response shape before mapping it. With
-    `timezone=auto`, `daily.sunrise[0]`/`sunset[0]` are local times
-    without an offset. Use `utc_offset_seconds` to turn them into full
-    ISO 8601 strings with offset.
-  - Fahrenheit is derived from Celsius, as in the Go project.
-- **Shared type** in `src/lib/weather/types.ts`:
-  ```ts
-  interface Weather {
-    timezone: string;      // IANA, e.g. "Asia/Tokyo"
-    tempC: number;
-    tempF: number;
-    feelsLikeC: number;
-    feelsLikeF: number;
-    sunrise: string;       // ISO 8601 with offset
-    sunset: string;        // ISO 8601 with offset
-  }
-  ```
-  Place names do **not** come from the provider (Open-Meteo has no
-  reverse geocoding). They come from the locations config (step 4).
-- **Route** `src/app/api/weather/route.ts`:
-  `GET /api/weather?lat=..&lon=..` → calls `getWeather`, returns
-  `Weather` as JSON.
-  - Validates `lat`/`lon`; clear 4xx/5xx on failure.
-  - Caches ~10 minutes (route revalidation or `fetch` cache).
-- Remove all weatherapi.com and sunrise-sunset.org code.
-- Attribution: Open-Meteo data is CC BY 4.0. Add a small
-  "Weather data by Open-Meteo.com" link in the page footer.
-- **Manual (owner):** delete the old weatherapi.com key/account. The
-  key is in git history.
+## Step 4 — Flip animation
 
-## Step 4 — Refactor LocationCard
-
-- Fetch from `/api/weather` instead of the provider.
-- Replace `moment-timezone` with `Intl.DateTimeFormat`, using
-  `timeZone` for the location's local time. Then remove the dependency.
-- Simplify `DateTimeDisplay` to take a `Date` plus a `timeZone`
-  instead of parsing ISO strings by hand.
-- Fix the effect bug: the `setTimeout` cleanup is returned from inside
-  the async function, so it never runs. Keep the clock interval and
-  the reveal timer in separate, properly cleaned-up effects.
-- Handle loading and error states visibly. Don't leave a card stuck
-  on "Loading...".
-- Move the hard-coded locations from `page.tsx` into
-  `src/config/locations.ts`: an array of `{ name, lat, lon, unit }`,
-  e.g. `{ name: "Tokyo", lat: 35.69, lon: 139.69, unit: "C" }`.
-  The card shows `name` from the config.
+- On toggle, rotate the temperature block around its vertical axis:
+  0° → 90°, swap the content, 90° → 0°. About 400 ms total, ease-in-out.
+- Rapid repeated taps must not leave it in a broken state, e.g.
+  mid-rotation or with the wrong label. Ignore taps during the
+  animation, or restart it cleanly.
+- `@media (prefers-reduced-motion: reduce)`: no rotation; the content
+  swaps instantly.
+- Don't touch the sun's own animations.
 
 ## Step 5 — Verify
 
-- `npm run build` and `npm run lint` are clean.
-- Both cards show the correct name, local time, temperature,
-  sunrise and sunset (same UI as before). Spot-check one location against a weather site.
-- No weatherapi or sunrise-sunset references left in the code (docs may
-  mention them).
-- Open-Meteo attribution link is visible.
-- PWA still installs (manifest + service worker load without errors).
-- AGENTS.md still matches the code. Update it if not.
-
----
-
-## Next: features (after this pass is merged)
-
-Not part of this pass. Each will get its own spec section when we
-start it.
-
-- Feels-like as the headline temperature; actual temperature smaller.
-  (The route already returns `feelsLikeC`/`feelsLikeF`.)
-- Add/remove place cards from the UI.
-- More features to be specified.
-
-## Later
-
-- 12h/24h toggle.
-- Native iOS app with WeatherKit (separate project).
+- `npm run build`, `npm run lint` and `npm run format` are clean.
+- Both cards: feels-like shown on load with label; tap flips to actual
+  and back; per card only; whole degrees everywhere.
+- Same-value case: when both values round to the same number, the
+  label still changes on tap. Test it by temporarily hard-coding equal
+  values, then revert.
+- Keyboard: Tab to the temperature, Enter/Space flips it, focus ring
+  visible.
+- Reduced motion (macOS: Accessibility → Display → Reduce motion): no
+  rotation.
+- Light and dark mode, during the sun's pulse: everything readable.
+- Update AGENTS.md if anything in it no longer matches.
