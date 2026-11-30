@@ -1,148 +1,100 @@
-# SPEC.md — My Location
+# SPEC.md — reorder locations and swipe-to-delete
 
-Branch: `feature/my-location`. Work through the steps in order. Each
-step should leave the app building (`npm run build`), linting
+Branch: `feature/reorder`. Work through the steps in order. Each step
+should leave the app building (`npm run build`), linting
 (`npm run lint`), testing (`npm test`) and working (`npm run dev`). Run
 `npm run format` before committing. Commit after each step. Stop and
 ask if a step turns out bigger than described.
 
 ## Goal
 
-Like Apple's "My Location": the weather where the device is, always the
-first card and the first row, never removable.
+Like Apple's Weather app:
 
-- The browser asks for location **only when the user taps "Use my
-  location"**, never on page load.
-- Name: **"My Location"** (no place-name lookup yet).
-- Allowed: weather, time and sun times for the device position.
-- Not allowed / not available: My Location stays as a quiet invitation,
-  on the main screen and in the list.
-- My Location always exists and counts as the minimum: **all regular
-  places can be removed**, including the last one.
-- New users: My Location + **Tokyo** (Amsterdam leaves the defaults).
-  Existing stored lists are kept; My Location is simply added in front.
-- Position updates when the app opens, and when the app becomes visible
-  again after 15+ minutes. Never continuous tracking.
+- **Reorder** in Edit List mode: each place row gets a drag handle on
+  the right. My Location stays first and can't be moved. The main
+  screen's card order follows the list.
+- **Swipe-to-delete** in normal mode: swipe a place row to the left to
+  reveal a red **Delete** button; tapping it deletes. No full-swipe
+  delete (too easy to trigger by accident on the web, and there's no
+  undo). My Location can't be swiped.
 
 ## Decisions
 
-- My Location is **not stored in the places list**. It's always present,
-  composed in front of the places by `useLocations()`.
-- Its time zone is the **device's own time zone**
-  (`Intl.DateTimeFormat().resolvedOptions().timeZone`): you're there,
-  and phones update it when travelling. No extra API call.
-- Its id is `"current"`, `kind: "current"`, name `"My Location"`.
-- Privacy: coordinates are rounded to 2 decimals (~1 km) before they're
-  used or stored. They go only to our own weather route. The last known
-  position is kept in `localStorage` so the next open shows weather
-  quickly.
-- Geolocation needs a secure origin: `localhost` and the Netlify preview
-  work; `npm run dev:lan` over a LAN IP does **not** on a phone. Test on
-  the phone via the preview.
+- Dependency approved by the owner: **dnd-kit**. There are two
+  generations: the classic `@dnd-kit/core` + `@dnd-kit/sortable`, and
+  the newer `@dnd-kit/react` (with `@dnd-kit/dom`, `@dnd-kit/helpers`).
+  Use the one whose React peer range includes React 19 without
+  `overrides` or `--legacy-peer-deps`, preferring the newer one if both
+  fit. Note the choice in the commit message.
+- Swipe is built without a library (pointer events).
+- Deleting stays available through Edit List, so swipe is never the only
+  way (accessibility).
 
 ---
 
-## Step 1 — List rules and defaults
+## Step 1 — Reorder rule (pure, tested)
 
-- `src/config/locations.ts`: default list becomes **Tokyo only**.
-- `locationsList.ts`:
-  - `withoutLocation`: any `"place"` can be removed, including the last
-    one. `"current"` still can't.
-  - `parseLocations`: an empty stored array (`[]`) is a valid choice
-    ("all places removed") and must **not** fall back to the defaults.
-    Invalid data still falls back to the defaults.
-  - Entries with `kind: "current"` in stored data are dropped (My
-    Location isn't stored in the list).
-- Update the tests for these rules (the old "last one can't be removed"
-  test changes) and add tests for the empty-array case.
+- `locationsList.ts`: `withLocationMoved(list, id, toIndex)` → the list
+  with that place moved; returns the same list for an unknown id or an
+  out-of-range index. Only places (My Location isn't in this list).
+- `locationsStore.ts`: `moveLocation(id, toIndex)` stores the result,
+  same notify/sync pattern as add/remove.
+- Tests: move up, move down, first ↔ last, unknown id, out-of-range
+  index, no duplicates or losses.
 
-## Step 2 — My Location state (pure logic + store)
+## Step 2 — Drag to reorder in Edit List
 
-- `src/lib/myLocationState.ts` (pure, tested):
-  - status: `"checking"` (before the permission state is known),
-    `"idle"` (not asked yet), `"locating"`, `"ready"`, `"denied"`,
-    `"unavailable"` (error, timeout, unsupported)
-  - `roundCoordinate(n)` → 2 decimals
-  - `shouldRefreshPosition(lastUpdated, now)` → true after 15 minutes
-  - parse/validate the stored last position
-    (`{ lat, lon, updatedAt }`), safely
-- `src/lib/myLocationStore.ts` (browser side, thin):
-  - On startup: if a stored position exists, use it right away
-    (`"ready"`). Check `navigator.permissions.query({ name:
-    "geolocation" })` where available: `"granted"` → get a fresh
-    position without any prompt; `"denied"` → `"denied"`; `"prompt"`
-    → `"idle"` (unless a stored position exists). Without the
-    Permissions API: `"idle"` unless a stored position exists.
-  - `requestMyLocation()`: called from the button; `getCurrentPosition`
-    with `enableHighAccuracy: false`, `timeout: 10000`, `maximumAge`
-    15 minutes. Success → round, store, `"ready"`. Permission error →
-    `"denied"`. Other errors → `"unavailable"` (keep a stored position
-    if there is one).
-  - Refresh on `visibilitychange` (visible) when `shouldRefreshPosition`
-    and the permission is granted. No `watchPosition`.
-  - Same subscribe/notify pattern as the other stores; server snapshot
-    `"checking"`.
-- `useMyLocation()` hook returns the state.
+- In edit mode, each **place** row shows a drag handle (`Menu` or
+  `MoreVertical` icon from `react-feather`, or a simple ≡) on the right,
+  `aria-label="Reorder Tokyo"`. My Location's row has no handle and
+  stays first.
+- Dragging works with **touch** (iPhone), **mouse**, and **keyboard**
+  (focus the handle, Space to pick up, arrow keys to move, Space to
+  drop, Escape to cancel), with screen reader announcements (dnd-kit
+  provides these; give them human texts like "Tokyo moved to position
+  2 of 4").
+- Only the handle starts a drag, so scrolling the list by touch still
+  works. Use a short press delay or distance threshold for touch if
+  needed.
+- On drop: `moveLocation(...)`. The main screen's cards follow the new
+  order.
+- Respect reduced motion for the drop animation.
 
-## Step 3 — Composed list
+## Step 3 — Swipe-to-delete in normal mode
 
-- `useLocations()` returns `[myLocation, ...places]`, where
-  `myLocation` is `{ id: "current", kind: "current", name: "My
-  Location", timeZone: <device zone>, lat, lon }` with the coordinates
-  when `"ready"` (and without weather-usable coordinates otherwise; the
-  card and row then show their invitation state).
-- `useWeather` for `"current"`: the cache key includes the rounded
-  coordinates, so a move of more than ~1 km fetches new weather; a
-  tiny jitter doesn't.
-- Search "already in list" check ignores `"current"`.
+- On a **place** row (not My Location), a horizontal swipe to the left
+  reveals a red **Delete** button (about 80 px wide) on the right.
+- Implement with pointer events on the row:
+  - start only when the movement is mainly horizontal (e.g. after
+    ~10 px, horizontal distance > vertical); otherwise let the page
+    scroll (`touch-action: pan-y` on the row)
+  - release past half the button width → stays open; otherwise snaps
+    back
+  - a swipe must not also trigger the row's link (no navigation after a
+    swipe)
+- Only one row open at a time; tapping elsewhere, scrolling, or opening
+  another row closes it.
+- Tapping **Delete** → `removeLocation(id)`; the row disappears.
+- The Delete button is a real `<button>`
+  (`aria-label="Delete Tokyo"`), but hidden from tab order and screen
+  readers while the row is closed.
+- Mouse dragging also swipes on desktop, but that's a bonus; Edit List
+  remains the main way there.
+- Reduced motion: no slide animation, just show/hide.
+- Disabled in edit mode (edit mode has its own remove buttons).
 
-## Step 4 — My Location card (main screen)
-
-- First card. Name "My Location" in the usual place.
-- `"ready"`: the normal card (time, temperature with flip, sun times).
-- `"checking"`: name and sun only, no button yet (avoids a flash of the
-  invitation when permission is already granted).
-- `"idle"`: the sun without a temperature, and a **"Use my location"**
-  button where the temperature normally is. Tapping it calls
-  `requestMyLocation()`.
-- `"locating"`: "Locating…" (and the button disabled or hidden).
-- `"denied"`: "Location not available", a one-line hint ("Allow
-  location for this site in your browser or phone settings") and an
-  **"Add a place"** link to the list with the search focused (e.g.
-  `/locations?search=1`).
-- `"unavailable"`: "Location not available" with **"Try again"** and
-  "Add a place".
-- Keep it quiet: same typography and colours as the rest of the card;
-  buttons in the app's own style; 44 px tap targets.
-
-## Step 5 — My Location row (list)
-
-- First row, always. Name "My Location".
-- `"ready"`: like the other rows (time, feels-like temperature); links to
-  `/#current`.
-- `"idle"`: a small "Use my location" button in the row (doesn't
-  navigate).
-- `"locating"`: "Locating…".
-- `"denied"` / `"unavailable"`: "Not available" in secondary text; the
-  row links to `/#current`, where the card explains.
-- Edit mode: no remove button on this row.
-- `/locations?search=1` focuses the search field on load.
-
-## Step 6 — Verify
+## Step 4 — Verify
 
 - Remove small dead code in touched files as per AGENTS.md.
 - `npm test`, `npm run build`, `npm run lint`, `npm run format` clean.
-- Fresh profile (or cleared site data): My Location (invitation) +
-  Tokyo. No location prompt on load.
-- Tap "Use my location": prompt; allow → My Location card with local
-  weather, time, sun times. Reload: no prompt, weather shows quickly.
-- Deny → quiet "not available" state; "Add a place" opens the list with
-  search focused.
-- Remove all places in Edit List: allowed; My Location stays; main
-  screen shows only the My Location card.
-- Chrome DevTools → Sensors → Location override (e.g. Tokyo) to test a
-  move: weather follows after a refresh trigger.
-- On the iPhone via the Netlify preview (home screen): the prompt, the
-  card, the row; light and dark mode.
-- Update AGENTS.md: My Location (not stored in the list, device time
-  zone, rounding, states), the new defaults, "all places removable".
+- With 3+ places: Edit List → drag the last place to the top (just
+  below My Location) → main screen order matches. Reload: kept.
+- Keyboard reorder works, with announcements (check with VoiceOver on
+  the Mac if possible).
+- Swipe a row left → Delete → gone. Short or vertical swipes don't
+  open it and don't break scrolling. A swipe doesn't navigate.
+- My Location: no handle, no swipe.
+- On the iPhone via the Netlify preview: dragging by the handle and
+  swiping both feel natural; scrolling the list still works.
+- Update AGENTS.md: dnd-kit (which packages), the swipe component, the
+  move rule.
