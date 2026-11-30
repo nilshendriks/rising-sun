@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { Viewport } from "next";
-import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,10 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body id="sky">
-        <ServiceWorkerRegistration />
-        {children}
-      </body>
+      <body id="sky">{children}</body>
     </html>
   );
 }

@@ -28,7 +28,7 @@ simple and clear over clever or "production-grade".
 - `src/lib/format.ts` — display formatting (whole-degree temperatures)
 - `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
 - `src/components/` — UI components
-- `public/` — static assets, service worker
+- `public/` — static assets
 
 ## Weather data
 
