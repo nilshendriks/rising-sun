@@ -6,23 +6,53 @@
   align-items: center;
 }
 
-/* Shrink-wraps the number and centres it on the shared sun. The label is
-   positioned against this box, so it never moves the number. */
+/* The tap target (a <button>). Shrink-wraps the number and centres it on
+   the shared sun. The label is positioned against this box, so it never
+   moves the number. */
 .TemperatureDisplay__block {
   --number-size: clamp(64px, 20vmin, 150px);
+  --label-size: clamp(14px, 3.5vmin, 20px);
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   width: max-content;
   animation: fadeIn 2s ease-in-out;
+
+  /* Reset browser button styling: looks like plain text. */
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Focus ring around label and number together. currentColor blends with
+   the sun like the text, so it stays readable on it. */
+.TemperatureDisplay__block:focus-visible {
+  outline: none;
+}
+
+.TemperatureDisplay__block:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: calc(-1.5 * var(--label-size) - 6px);
+  right: -10px;
+  bottom: -6px;
+  left: -10px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
 }
 
 .TemperatureDisplay__temperature {
+  display: block;
   font-size: var(--number-size);
   font-weight: 900;
   line-height: 1;
-  margin: 0;
 }
 
 .TemperatureDisplay__temperature .degree {
@@ -36,8 +66,8 @@
   bottom: 100%;
   left: 0;
   padding-left: calc(var(--number-size) * 0.05);
-  font-size: clamp(14px, 3.5vmin, 20px);
+  font-size: var(--label-size);
   font-weight: 500;
+  line-height: 1.5;
   white-space: nowrap;
-  margin: 0;
 }
