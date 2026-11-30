@@ -1,6 +1,6 @@
 import {
   locations as defaultLocations,
-  type Location,
+  type PlaceLocation,
 } from "@/config/locations";
 import {
   parseLocations,
@@ -11,12 +11,12 @@ import {
 const LOCATIONS_KEY = "rising-sun:locations";
 
 // The current list, read once and again only after it changes.
-let cached: Location[] | null = null;
+let cached: PlaceLocation[] | null = null;
 // Subscribers, told about changes made in this tab.
 const listeners = new Set<() => void>();
 
 // The user's list from localStorage, or the default list.
-function readStoredLocations(): Location[] {
+function readStoredLocations(): PlaceLocation[] {
   try {
     return parseLocations(
       localStorage.getItem(LOCATIONS_KEY),
@@ -27,7 +27,7 @@ function readStoredLocations(): Location[] {
   }
 }
 
-function store(list: Location[]) {
+function store(list: PlaceLocation[]) {
   try {
     localStorage.setItem(LOCATIONS_KEY, JSON.stringify(list));
   } catch {
@@ -37,18 +37,18 @@ function store(list: Location[]) {
   listeners.forEach((listener) => listener());
 }
 
-export function getLocations(): Location[] {
+export function getLocations(): PlaceLocation[] {
   cached ??= readStoredLocations();
   return cached;
 }
 
 // On the server (prerender) and during hydration: the default list.
-export function getDefaultLocations(): Location[] {
+export function getDefaultLocations(): PlaceLocation[] {
   return defaultLocations;
 }
 
 // Appends a location, unless one with the same id is already there.
-export function addLocation(location: Location) {
+export function addLocation(location: PlaceLocation) {
   const list = getLocations();
   const updated = withLocation(list, location);
   if (updated !== list) store(updated);

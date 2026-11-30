@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
-import type { Location } from "@/config/locations";
+import type { Location, PlaceLocation } from "@/config/locations";
 import { secondsUntilLocalMidnight } from "@/lib/time";
 import type { Weather } from "@/lib/weather/types";
 import { isWeatherStale, WEATHER_MAX_AGE_MS } from "@/lib/weatherFreshness";
@@ -16,7 +16,7 @@ interface WeatherState {
 // mount again show it without a loading state, and refreshes it while
 // something shows it and the page is visible.
 interface Entry {
-  location: Location;
+  location: Located;
   state: WeatherState; // the snapshot: replaced, never changed in place
   fetchedAt: number;
   loading: boolean;
@@ -24,11 +24,17 @@ interface Entry {
   listeners: Set<() => void>;
 }
 
+// A location with coordinates: every place, and My Location once known.
+type Located = Pick<PlaceLocation, "name" | "lat" | "lon" | "timeZone">;
+
 const EMPTY: WeatherState = { weather: null, error: false };
 const entries = new Map<string, Entry>();
 let listeningForVisibility = false;
 
-function queryFor({ lat, lon, timeZone }: Location): string {
+// The cache key and the API query. My Location's coordinates are
+// rounded (~1 km), so a real move fetches new weather and tiny jitter
+// doesn't.
+function queryFor({ lat, lon, timeZone }: Located): string {
   return new URLSearchParams({
     lat: String(lat),
     lon: String(lon),
@@ -36,7 +42,7 @@ function queryFor({ lat, lon, timeZone }: Location): string {
   }).toString();
 }
 
-function entryFor(location: Location): Entry {
+function entryFor(location: Located): Entry {
   const key = queryFor(location);
   let entry = entries.get(key);
   if (!entry) {
@@ -139,17 +145,27 @@ function getServerState(): WeatherState {
   return EMPTY;
 }
 
+function noSubscription() {
+  return () => {};
+}
+
 // The weather for a location, via our API route. Empty on the server and
-// during hydration, so the first render matches.
+// during hydration, so the first render matches. Empty, without a fetch,
+// for My Location while its position isn't known.
 export function useWeather(location: Location): WeatherState {
-  const entry = entryFor(location);
+  const { name, lat, lon, timeZone } = location;
+  const entry =
+    lat === undefined || lon === undefined
+      ? null
+      : entryFor({ name, lat, lon, timeZone });
   const subscribeToEntry = useCallback(
-    (onChange: () => void) => subscribe(entry, onChange),
+    (onChange: () => void) =>
+      entry ? subscribe(entry, onChange) : noSubscription(),
     [entry],
   );
   return useSyncExternalStore(
     subscribeToEntry,
-    () => entry.state,
+    () => entry?.state ?? EMPTY,
     getServerState,
   );
 }
