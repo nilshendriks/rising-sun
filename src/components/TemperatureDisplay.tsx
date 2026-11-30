@@ -4,20 +4,20 @@ import { formatTemperature } from "@/lib/format";
 import styles from "./TemperatureDisplay.module.css";
 
 interface Props {
-  temp_c: number;
-  temp_f?: number;
-  unit: string;
+  feelsLike: number; // in the card's unit
+  actual: number; // in the card's unit
 }
 
-export default function TemperatureDisplay({ temp_c, temp_f, unit }: Props) {
-  const temperature = unit === "C" ? temp_c : (temp_f ?? temp_c);
-
+export default function TemperatureDisplay({ feelsLike }: Props) {
   return (
     <div className={styles.TemperatureDisplay}>
-      <p className={styles.TemperatureDisplay__temperature}>
-        {formatTemperature(temperature)}
-        <span className={styles.degree}>°</span>
-      </p>
+      <div className={styles.TemperatureDisplay__block}>
+        <p className={styles.TemperatureDisplay__temperature}>
+          {formatTemperature(feelsLike)}
+          <span className={styles.degree}>°</span>
+        </p>
+        <p className={styles.TemperatureDisplay__label}>feels like</p>
+      </div>
     </div>
   );
 }

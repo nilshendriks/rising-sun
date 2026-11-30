@@ -6,19 +6,30 @@
   align-items: center;
 }
 
-.TemperatureDisplay__temperature {
-  font-size: clamp(64px, 20vmin, 150px);
-  font-weight: 900;
-  margin: 0;
-  text-align: center;
+/* Number + label, centred on the shared sun. */
+.TemperatureDisplay__block {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  animation: fadeIn 2s ease-in-out;
   width: 100%;
+  text-align: center;
+  animation: fadeIn 2s ease-in-out;
+}
+
+.TemperatureDisplay__temperature {
+  font-size: clamp(64px, 20vmin, 150px);
+  font-weight: 900;
+  line-height: 1;
+  margin: 0;
 }
 
 .TemperatureDisplay__temperature .degree {
   font-weight: normal;
+}
+
+.TemperatureDisplay__label {
+  font-size: clamp(14px, 3.5vmin, 20px);
+  font-weight: normal;
+  margin: 0;
 }
