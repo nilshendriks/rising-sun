@@ -90,6 +90,7 @@ timeZone }`)
 - `npm run build` — production build; run it before calling work done
 - `npm run lint` — ESLint
 - `npm run format` — Prettier, rewrites files in place
+- `npm test` — unit tests (Vitest, `*.test.ts` next to the code)
 
 ## Conventions
 
@@ -109,6 +110,8 @@ timeZone }`)
 
 - Make small, focused changes. One SPEC step per commit where
   possible.
+- Run `npm test` before committing. Add or update tests when changing
+  logic in `src/lib/`.
 - When code and this file disagree, flag it rather than silently
   following either one.
 - Delete dead code instead of commenting it out.
