@@ -1,82 +1,105 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
-import TemperatureDisplay from "./TemperatureDisplay";
-import moment from "moment-timezone";
-import styles from "./LocationCard.module.css";
-import DateTimeDisplay from "./DateTimeDisplay";
-import { Sunrise, Sunset } from 'react-feather';
+import { useEffect, useState } from "react";
+import { Sunrise, Sunset } from "react-feather";
+import type { Location } from "@/config/locations";
 import type { Weather } from "@/lib/weather/types";
+import DateTimeDisplay from "./DateTimeDisplay";
+import TemperatureDisplay from "./TemperatureDisplay";
+import styles from "./LocationCard.module.css";
 
-interface LocationCardProps {
-  name: string;
-  lat: number;
-  lon: number;
-  unit: string;
+// Matches the 1s SunBottomToCenter animation in globals.css.
+const REVEAL_DELAY_MS = 1000;
+
+interface Props {
+  location: Location;
 }
 
-const LocationCard: FC<LocationCardProps> = ({ name, lat, lon, unit }) => {
-  const [tempC, setTempC] = useState<number | undefined>(undefined);
-  const [tempF, setTempF] = useState<number | undefined>(undefined);
-  const [timezone, setTimezone] = useState<string>("");
-  const [sunrise, setSunrise] = useState<string | null>(null);
-  const [sunset, setSunset] = useState<string | null>(null);
-  const [currentDeviceTime, setCurrentDeviceTime] = useState<string>(moment().format());
-  const [showTemperature, setShowTemperature] = useState(false);
+export default function LocationCard({ location }: Props) {
+  const { name, lat, lon, unit } = location;
+  const [weather, setWeather] = useState<Weather | null>(null);
+  const [error, setError] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  const [revealed, setRevealed] = useState(false);
 
+  // Fetch the weather for this location.
   useEffect(() => {
-    const fetchData = async () => {
+    let cancelled = false;
+
+    async function load() {
       try {
         const response = await fetch(`/api/weather?lat=${lat}&lon=${lon}`);
         if (!response.ok) {
-          throw new Error("Failed to fetch weather data");
+          throw new Error(`Weather request failed: ${response.status}`);
         }
         const data: Weather = await response.json();
-        setTempC(data.tempC);
-        setTempF(data.tempF);
-        setTimezone(data.timezone);
-        setSunrise(data.sunrise);
-        setSunset(data.sunset);
-
-        // Show temperature after sun animation finishes
-        const timer = setTimeout(() => setShowTemperature(true), 1000); // 1s matches SunBottomToCenter
-        return () => clearTimeout(timer);
-
-      } catch (error) {
-        console.error("Error fetching data:", error);
+        if (!cancelled) setWeather(data);
+      } catch (err) {
+        console.error(`Error fetching weather for ${name}:`, err);
+        if (!cancelled) setError(true);
       }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
     };
+  }, [name, lat, lon]);
 
-    fetchData();
+  // Tick the clock every second.
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(interval);
+  }, []);
 
-    // Update device time every second
-    const interval = setInterval(() => {
-      setCurrentDeviceTime(moment().format()); // Update current device time
-    }, 1000);
+  // Show the temperature once the sun animation has finished.
+  useEffect(() => {
+    const timer = setTimeout(() => setRevealed(true), REVEAL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
-    return () => clearInterval(interval); // Cleanup on unmount
-
-  }, [lat, lon]);
+  const placeholder = error ? "–" : "Loading...";
 
   return (
     <div className={styles.LocationCard}>
       <p className={styles.LocationCard__location}>{name}</p>
       <div className={styles.LocationCard__time}>
-        {timezone && <DateTimeDisplay dateTime={moment.tz(currentDeviceTime, timezone).format()} showDate={true} />}
+        {weather && (
+          <DateTimeDisplay date={now} timeZone={weather.timezone} showDate />
+        )}
+        {error && <span>Weather unavailable</span>}
       </div>
-      {showTemperature && tempC !== undefined && (
-        <TemperatureDisplay temp_c={tempC} temp_f={tempF} unit={unit} />
+      {revealed && weather && (
+        <TemperatureDisplay
+          temp_c={weather.tempC}
+          temp_f={weather.tempF}
+          unit={unit}
+        />
       )}
       <div className={styles.LocationCard__suninfo}>
         <div className={styles.LocationCard__sunrise}>
-          <Sunrise /> <DateTimeDisplay dateTime={sunrise} />
+          <Sunrise />{" "}
+          {weather ? (
+            <DateTimeDisplay
+              date={new Date(weather.sunrise)}
+              timeZone={weather.timezone}
+            />
+          ) : (
+            placeholder
+          )}
         </div>
         <div className={styles.LocationCard__sunset}>
-          <Sunset /> <DateTimeDisplay dateTime={sunset} />
+          <Sunset />{" "}
+          {weather ? (
+            <DateTimeDisplay
+              date={new Date(weather.sunset)}
+              timeZone={weather.timezone}
+            />
+          ) : (
+            placeholder
+          )}
         </div>
       </div>
     </div>
   );
-};
-
-export default LocationCard;
+}

@@ -1,5 +1,6 @@
 import styles from "./page.module.css";
 import LocationCard from "@/components/LocationCard";
+import { locations } from "@/config/locations";
 
 export default function Home() {
   return (
@@ -12,8 +13,9 @@ export default function Home() {
       </div>
 
       <div className={styles.GridCards}>
-        <LocationCard name="Tokyo" lat={35.69} lon={139.69} unit="C" />
-        <LocationCard name="Amsterdam" lat={52.37} lon={4.89} unit="C" />
+        {locations.map((location) => (
+          <LocationCard key={location.name} location={location} />
+        ))}
       </div>
       <div id="fake-sun">
         <svg width="50vmin" height="50vmin" xmlns="http://www.w3.org/2000/svg">
