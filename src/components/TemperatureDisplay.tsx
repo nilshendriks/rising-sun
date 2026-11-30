@@ -1,20 +1,15 @@
-
 "use client";
 
 import styles from "./TemperatureDisplay.module.css";
 
-interface TemperatureDisplayProps {
+interface Props {
   temp_c: number;
   temp_f?: number;
   unit: string;
 }
 
-const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({
-  temp_c,
-  temp_f,
-  unit
-}) => {
-  const temperature = unit === "C" ? temp_c : temp_f ?? temp_c;
+export default function TemperatureDisplay({ temp_c, temp_f, unit }: Props) {
+  const temperature = unit === "C" ? temp_c : (temp_f ?? temp_c);
 
   return (
     <div className={styles.TemperatureDisplay}>
@@ -23,6 +18,4 @@ const TemperatureDisplay: React.FC<TemperatureDisplayProps> = ({
       </p>
     </div>
   );
-};
-
-export default TemperatureDisplay;
+}

@@ -1,0 +1,71 @@
+# AGENTS.md — rising-sun
+
+Small personal web app. It shows a few locations (currently Tokyo and
+Amsterdam), each on a card with the local time, the temperature and
+today's sunrise and sunset. It's built as a PWA, so it can be added to
+an iPhone home screen.
+
+This web app is a **prototype** for a later native iOS app. Favour
+simple and clear over clever or "production-grade".
+
+> The app is being modernised. Work through `SPEC.md` step by step;
+> it is the source of truth for planned changes.
+
+## Stack
+
+- Next.js (App Router) + React + TypeScript (strict)
+- Plain CSS Modules, one `.module.css` next to each component
+- Icons: `react-feather`
+- Deployed on Netlify (`netlify.toml`)
+
+## Layout
+
+- `src/app/` — `layout.tsx`, `page.tsx`, global CSS, icons, manifest
+- `src/app/api/weather/` — our weather route, the only thing the UI calls
+- `src/lib/weather/` — provider code and the shared `Weather` type
+- `src/config/locations.ts` — the locations shown (name, lat, lon, unit)
+- `src/components/` — UI components
+- `public/` — static assets, service worker
+
+## Weather data
+
+- Provider: **Open-Meteo** (free, no key, non-commercial use only).
+  Attribution link "Weather data by Open-Meteo.com" must stay visible.
+- Only `src/lib/weather/<provider>.ts` knows about the provider. The
+  rest of the app uses the `Weather` type and `/api/weather`. This is
+  so the provider can be swapped (e.g. Apple WeatherKit later).
+- The browser never calls a weather provider directly.
+- One provider call per location. Add a second only for data the
+  first can't provide.
+- If a provider ever needs a key, it goes in an environment variable
+  (`.env.local` / Netlify env vars). Never hard-code or commit it.
+
+## Commands
+
+- `npm run dev` — dev server on localhost
+- `npm run dev:lan` — dev server reachable from a phone on the LAN
+- `npm run build` — production build; run it before calling work done
+- `npm run lint` — ESLint
+- `npm run format` — Prettier, rewrites files in place
+
+## Conventions
+
+- Formatting is handled by Prettier (`.prettierrc`) and
+  `.editorconfig`. Don't restate or override them by hand.
+- Components: function components with a typed `Props` interface.
+- Default exports for components and Next.js files (pages, layouts and
+  routes require them).
+- Imports: use the `@/` alias for anything outside the current folder.
+- Dates and times: use the built-in `Intl` / `Date` APIs, formatted
+  in the location's own timezone. Don't add date libraries.
+- Keep dependencies minimal. Ask before adding a new one.
+
+## Working agreements
+
+- Make small, focused changes. One SPEC step per commit where
+  possible.
+- When code and this file disagree, flag it rather than silently
+  following either one.
+- Delete dead code instead of commenting it out.
+- `TODO.md` is the owner's personal list of manual tasks. Don't act
+  on it or edit it.

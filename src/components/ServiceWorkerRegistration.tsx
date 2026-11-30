@@ -2,24 +2,26 @@
 
 "use client"; // This marks the file as a Client Component
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
-const ServiceWorkerRegistration = () => {
+export default function ServiceWorkerRegistration() {
   useEffect(() => {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js')
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/service-worker.js")
           .then((registration) => {
-            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+            console.log(
+              "ServiceWorker registration successful with scope: ",
+              registration.scope,
+            );
           })
           .catch((error) => {
-            console.error('ServiceWorker registration failed: ', error);
+            console.error("ServiceWorker registration failed: ", error);
           });
       });
     }
   }, []);
 
   return null;
-};
-
-export default ServiceWorkerRegistration;
+}
