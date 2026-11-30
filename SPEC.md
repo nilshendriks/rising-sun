@@ -109,7 +109,8 @@ browser bundle, then makes a second call to sunrise-sunset.org.
 - `npm run build` and `npm run lint` are clean.
 - Both cards show the correct name, local time, temperature,
   sunrise and sunset (same UI as before). Spot-check one location against a weather site.
-- No `weatherapi` or `sunrise-sunset` references left in the repo.
+- No weatherapi or sunrise-sunset references left in the code (docs may
+  mention them).
 - Open-Meteo attribution link is visible.
 - PWA still installs (manifest + service worker load without errors).
 - AGENTS.md still matches the code. Update it if not.
