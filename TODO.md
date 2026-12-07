@@ -20,8 +20,8 @@
 
 First a complete, working version in the current flat style:
 
-1. My Location
-2. Reorder locations and swipe-to-delete
+1. ~~My Location~~ (done)
+2. ~~Reorder locations and swipe-to-delete~~ (done)
 3. About / credits page
 4. Offline support (if wanted)
 5. Sun per card (architecture)
@@ -32,8 +32,6 @@ Owner's view: the sun/moon is a theme concern; discuss how when we get there.
 
 ## To discuss (before speccing features)
 
-- My Location (next): a location of kind `"current"` from the device position (permission needed), always first, can't be removed. Like Apple's "My Location".
-- Reorder locations (drag) and swipe-to-delete in the list.
 - About / credits page (from the ••• menu), in addition to the on-screen data credits.
 - Accessibility round (mainly for the iOS app; the web already has: temperature is a real button with a spoken label, reduced motion respected, red text 7:1 in dark mode). For iOS: VoiceOver labels and order, Dynamic Type, Reduce Motion, contrast; test with Xcode's Accessibility Inspector and on a device with VoiceOver on.
 - WeatherKit attribution (iOS app): Apple Weather mark + legal link required; App Review has rejected an About-page-only approach, so plan for it on the main screen.
@@ -54,6 +52,12 @@ Owner's view: the sun/moon is a theme concern; discuss how when we get there.
   - Seasons stay within the red family (no green sun): spring soft sakura pink-red, summer hot vermilion with orange light, autumn deep amber/maple red, winter cool crimson with frosty highlights. Ideas: lower light angle in winter, warmer/orange near sunrise and sunset.
   - Moon: silver-blue facets; the real phase is just the light direction; dark side faintly visible in deep blue.
 - Theme setting: a theme choice in the ••• menu once there's more than one theme (flat = current look; faceted; Kookizu tribute later).
+- **Direction (Nov 30): the faceted theme becomes a low-poly bonsai, not a faceted sun.** The sun stays the flat theme's subject. Faceted sun + flame experiments were nice but not convincing.
+  - Seasons make real sense on a tree: spring blossom (cherry) or fresh maple leaves, summer green, autumn maple red, winter bare branches with snow. Seasonal particles: petals, leaves, snow.
+  - A small flat red sun behind the bonsai keeps "Rising Sun" literal: it rises and sets with the time of day, and the light on the facets follows it. Moon at night.
+  - Style target: white floor with soft shadows (shadow length/direction follows the sun).
+  - Open: which tree (cherry vs Japanese maple / momiji, or mixed per season); where the number goes (next to / above the tree); background colour changing with the time of day (later).
+  - Themes change composition too, not only the illustration and number styling.
 - Themes architecture: each theme provides its own sun (and moon) rendering **and** its own temperature-number styling; layout, data, flip, list and menu stay shared. The blend-mode trick (white number "cut out" of the red sun) belongs to the flat theme only; the faceted theme uses plain white text, maybe with a subtle shadow.
 - Promo video (later, around the iOS launch): a short, cool video of the app. Useful as an App Store app preview (short, portrait, device-sized; check Apple's current specs then) and for social/website. Show the sun rising, the flip, the cards.
 - Kookizu tribute theme (later): tribute to the designer "Kookizu", whose work the owner admired. Style cues: soft rounded 3D shapes, matte finish, pastel colours, cosy materials (knit, felt), sleepy kawaii faces. Sun idea: soft, round, squishy sun, maybe closed eyes at night (links to the moon idea). Inspired by the style only, not her actual characters.

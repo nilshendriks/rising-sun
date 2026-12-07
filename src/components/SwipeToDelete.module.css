@@ -25,11 +25,14 @@
 }
 
 /* The row itself: covers the button until it slides. Vertical movement
-   scrolls the page; horizontal movement is the swipe. */
+   scrolls the page; horizontal movement is the swipe. Holding it still
+   lifts it for reordering: no iOS link preview or text selection. */
 .SwipeToDelete__content {
   position: relative;
   background: var(--color-backgroud-primary);
   touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
   transition: transform 200ms ease-out;
 }
 
