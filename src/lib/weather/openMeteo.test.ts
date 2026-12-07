@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cacheSeconds,
+  getWeather,
   toWeather,
   type OpenMeteoResponse,
 } from "@/lib/weather/openMeteo";
@@ -47,5 +48,49 @@ describe("cacheSeconds", () => {
 
   it("is at least a few seconds", () => {
     expect(cacheSeconds(new Date("2026-11-30T23:59:59+01:00"), zone)).toBe(5);
+  });
+});
+
+describe("getWeather", () => {
+  const zone = "Europe/Amsterdam";
+  const yesterday: OpenMeteoResponse = {
+    ...sample,
+    daily: { sunrise: ["2026-11-29T08:25"], sunset: ["2026-11-29T16:32"] },
+  };
+
+  function mockFetch(...responses: OpenMeteoResponse[]) {
+    const fetch = vi.fn();
+    for (const body of responses) {
+      fetch.mockResolvedValueOnce(Response.json(body));
+    }
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("makes one cached request when the sun times are today's", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-30T09:00:00+01:00") });
+    const fetch = mockFetch(sample);
+
+    const weather = await getWeather(52.37, 4.89, zone);
+
+    expect(weather.sunrise).toBe("2026-11-30T08:26:00+01:00");
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0][1]).toHaveProperty("next.revalidate");
+  });
+
+  it("asks again past the cache when the cached sun times are yesterday's", async () => {
+    vi.useFakeTimers({ now: new Date("2026-11-30T07:00:00+01:00") });
+    const fetch = mockFetch(yesterday, sample);
+
+    const weather = await getWeather(52.37, 4.89, zone);
+
+    expect(weather.sunrise).toBe("2026-11-30T08:26:00+01:00");
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[1][1]).toEqual({ cache: "no-store" });
   });
 });

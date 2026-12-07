@@ -1,5 +1,6 @@
 import { localTimeToIso, secondsUntilLocalMidnight } from "@/lib/time";
 import type { Weather } from "@/lib/weather/types";
+import { hasCurrentSunTimes } from "@/lib/weatherFreshness";
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const MAX_CACHE_SECONDS = 600;
@@ -31,9 +32,26 @@ export async function getWeather(
     forecast_days: "1",
   });
 
-  const response = await fetch(`${FORECAST_URL}?${params}`, {
-    next: { revalidate: cacheSeconds(new Date(), timeZone) },
+  const url = `${FORECAST_URL}?${params}`;
+  const now = new Date();
+  const weather = await fetchWeather(url, timeZone, {
+    next: { revalidate: cacheSeconds(now, timeZone) },
   });
+  if (hasCurrentSunTimes(weather, now, timeZone)) return weather;
+
+  // Next's data cache is stale-while-revalidate: the first request after
+  // the cache time ends still gets the old response (refreshed in the
+  // background). Just after local midnight that carries yesterday's
+  // sunrise and sunset, so ask once more past the cache.
+  return fetchWeather(url, timeZone, { cache: "no-store" });
+}
+
+async function fetchWeather(
+  url: string,
+  timeZone: string,
+  init: RequestInit,
+): Promise<Weather> {
+  const response = await fetch(url, init);
   if (!response.ok) {
     throw new Error(`Open-Meteo request failed: ${response.status}`);
   }
