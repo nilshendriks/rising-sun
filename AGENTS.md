@@ -107,7 +107,10 @@ timeZone }`)
   so the provider can be swapped (e.g. Apple WeatherKit later).
 - The browser never calls a weather provider directly.
 - One provider call per location. Add a second only for data the
-  first can't provide.
+  first can't provide. Exception: just after local midnight the cached
+  forecast can still carry yesterday's sunrise and sunset (Next's data
+  cache is stale-while-revalidate); then the same call is repeated once,
+  uncached.
 - Place search: Open-Meteo's geocoding API, the same way: only
   `src/lib/geocoding/<provider>.ts` knows it, the browser calls
   `/api/geocode`. The credit "Location data: GeoNames" (linking to
