@@ -35,6 +35,10 @@ only in Edit List, without any visible handles.
   and Enter keep doing what links do. Keyboard reordering stays in Edit
   List.
 - No haptics (`navigator.vibrate` doesn't exist on iOS).
+- dnd-kit's Accessibility plugin (button role, instructions,
+  announcements) only in Edit List: in the normal list it would make
+  each row around its link a "sortable" button with an extra tab stop.
+  (Decided in step 1.)
 
 ---
 

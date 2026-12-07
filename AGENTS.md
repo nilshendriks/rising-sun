@@ -19,7 +19,7 @@ simple and clear over clever or "production-grade".
 - Plain CSS Modules, one `.module.css` next to each component
 - System font (`system-ui`, SF on Apple devices); no web fonts
 - Icons: `react-feather`
-- Drag and drop (reordering in Edit List): dnd-kit, the newer
+- Drag and drop (reordering in the list and in Edit List): dnd-kit, the newer
   generation — `@dnd-kit/react` + `@dnd-kit/dom`, pinned (0.x)
 - Deployed on Netlify (`netlify.toml`)
 
@@ -90,8 +90,11 @@ timeZone }`)
   `Sun` is the sun behind the cards (main screen and the preview);
   `MyLocationPrompt` is My Location's card without a position;
   `SwipeToDelete` (pointer events, no library) lets a place row be
-  swiped left to a Delete button outside edit mode. Edit List is the
-  main (and accessible) way to remove and reorder
+  swiped left to a Delete button outside edit mode. Outside edit mode a
+  place row can also be held still for 400 ms (touch and mouse) to lift
+  and drag it (`LocationsList`). Edit List, with drag handles and
+  keyboard reordering, is the main (and accessible) way to remove and
+  reorder
 - `public/` — static assets
 
 ## Weather data
