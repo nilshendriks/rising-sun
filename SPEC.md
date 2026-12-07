@@ -1,100 +1,97 @@
-# SPEC.md — reorder locations and swipe-to-delete
+# SPEC.md — press and hold to reorder
 
-Branch: `feature/reorder`. Work through the steps in order. Each step
-should leave the app building (`npm run build`), linting
+Branch: `feature/reorder-long-press`. Work through the steps in order.
+Each step should leave the app building (`npm run build`), linting
 (`npm run lint`), testing (`npm test`) and working (`npm run dev`). Run
 `npm run format` before committing. Commit after each step. Stop and
 ask if a step turns out bigger than described.
 
 ## Goal
 
-Like Apple's Weather app:
+Like Apple's Weather app: reorder places in the normal list too, not
+only in Edit List, without any visible handles.
 
-- **Reorder** in Edit List mode: each place row gets a drag handle on
-  the right. My Location stays first and can't be moved. The main
-  screen's card order follows the list.
-- **Swipe-to-delete** in normal mode: swipe a place row to the left to
-  reveal a red **Delete** button; tapping it deletes. No full-swipe
-  delete (too easy to trigger by accident on the web, and there's no
-  undo). My Location can't be swiped.
+- **Press and hold** a place row (400 ms) → it lifts (slightly larger,
+  with a shadow) → drag up or down → release to drop. The main screen's
+  card order follows the list.
+- Everything else stays as it is:
+  - a quick **tap** opens the card (`/#<id>`)
+  - a **horizontal swipe** reveals Delete
+  - a **vertical flick** scrolls the page
+- My Location can't be lifted and stays first.
+- Edit List keeps its drag handles and keyboard reordering, and stays
+  the main (and accessible) way to reorder.
 
 ## Decisions
 
-- Dependency approved by the owner: **dnd-kit**. There are two
-  generations: the classic `@dnd-kit/core` + `@dnd-kit/sortable`, and
-  the newer `@dnd-kit/react` (with `@dnd-kit/dom`, `@dnd-kit/helpers`).
-  Use the one whose React peer range includes React 19 without
-  `overrides` or `--legacy-peer-deps`, preferring the newer one if both
-  fit. Note the choice in the commit message.
-- Swipe is built without a library (pointer events).
-- Deleting stays available through Edit List, so swipe is never the only
-  way (accessibility).
+- No new dependency: dnd-kit's `PointerSensor` (`@dnd-kit/dom`)
+  supports a per-draggable activation constraint (hold delay with a
+  movement tolerance).
+- **Hold to lift for touch and mouse alike**: 400 ms, tolerance about
+  5 px. Moving further than that before the 400 ms cancels the lift, so
+  the movement goes to the swipe (horizontal) or the page (vertical). On
+  desktop this keeps a horizontal mouse drag as the swipe.
+- No keyboard reordering in normal mode: rows are links there, and Space
+  and Enter keep doing what links do. Keyboard reordering stays in Edit
+  List.
+- No haptics (`navigator.vibrate` doesn't exist on iOS).
 
 ---
 
-## Step 1 — Reorder rule (pure, tested)
+## Step 1 — One sortable list for both modes (refactor, no visible change)
 
-- `locationsList.ts`: `withLocationMoved(list, id, toIndex)` → the list
-  with that place moved; returns the same list for an unknown id or an
-  out-of-range index. Only places (My Location isn't in this list).
-- `locationsStore.ts`: `moveLocation(id, toIndex)` stores the result,
-  same notify/sync pattern as add/remove.
-- Tests: move up, move down, first ↔ last, unknown id, out-of-range
-  index, no duplicates or losses.
+- `LocationsList`: the `DragDropProvider` wraps the list in both modes,
+  not only in edit mode.
+- `SortablePlace` serves both modes:
+  - **edit mode:** dragged by its handle only, with the current sensors
+    (pointer and keyboard), as now
+  - **normal mode:** the row is the drag source (no handle), wrapped in
+    `SwipeToDelete`
+- Normal-mode dragging stays **switched off** in this step (e.g.
+  `disabled` on the sortable), so nothing changes for the user yet.
+- The announcements and plugins stay as they are.
 
-## Step 2 — Drag to reorder in Edit List
+## Step 2 — Press and hold to reorder in normal mode
 
-- In edit mode, each **place** row shows a drag handle (`Menu` or
-  `MoreVertical` icon from `react-feather`, or a simple ≡) on the right,
-  `aria-label="Reorder Tokyo"`. My Location's row has no handle and
-  stays first.
-- Dragging works with **touch** (iPhone), **mouse**, and **keyboard**
-  (focus the handle, Space to pick up, arrow keys to move, Space to
-  drop, Escape to cancel), with screen reader announcements (dnd-kit
-  provides these; give them human texts like "Tokyo moved to position
-  2 of 4").
-- Only the handle starts a drag, so scrolling the list by touch still
-  works. Use a short press delay or distance threshold for touch if
-  needed.
-- On drop: `moveLocation(...)`. The main screen's cards follow the new
-  order.
-- Respect reduced motion for the drop animation.
+- Switch normal-mode dragging on, with only the `PointerSensor` and the
+  hold constraint (400 ms, ~5 px tolerance), for every pointer type.
+- The swipe and the drag never both run:
+  - once a drag has started, `SwipeToDelete` ignores that gesture (no
+    sliding, no opening)
+  - an open row closes when a drag starts
+- No navigation after a drop: the click after a drag doesn't follow the
+  row's link (touch and mouse).
+- iOS:
+  - `-webkit-touch-callout: none` and `user-select: none` on the place
+    rows, so a long press doesn't show the link preview or select text
+  - once a row has lifted, moving the finger drags the row and does
+    **not** scroll the page. This is the riskiest part: check it on
+    the iPhone first, and stop and ask if it needs more than a small
+    fix
+- Lifted look: slightly scaled, with a shadow (CSS on
+  `data-dragging`). Reduced motion: no scale animation and no drop
+  animation (as in edit mode).
+- On drop: `moveLocation(...)` (existing, tested). No new logic in
+  `src/lib/`; add tests only if a pure helper does come up.
 
-## Step 3 — Swipe-to-delete in normal mode
-
-- On a **place** row (not My Location), a horizontal swipe to the left
-  reveals a red **Delete** button (about 80 px wide) on the right.
-- Implement with pointer events on the row:
-  - start only when the movement is mainly horizontal (e.g. after
-    ~10 px, horizontal distance > vertical); otherwise let the page
-    scroll (`touch-action: pan-y` on the row)
-  - release past half the button width → stays open; otherwise snaps
-    back
-  - a swipe must not also trigger the row's link (no navigation after a
-    swipe)
-- Only one row open at a time; tapping elsewhere, scrolling, or opening
-  another row closes it.
-- Tapping **Delete** → `removeLocation(id)`; the row disappears.
-- The Delete button is a real `<button>`
-  (`aria-label="Delete Tokyo"`), but hidden from tab order and screen
-  readers while the row is closed.
-- Mouse dragging also swipes on desktop, but that's a bonus; Edit List
-  remains the main way there.
-- Reduced motion: no slide animation, just show/hide.
-- Disabled in edit mode (edit mode has its own remove buttons).
-
-## Step 4 — Verify
+## Step 3 — Verify
 
 - Remove small dead code in touched files as per AGENTS.md.
 - `npm test`, `npm run build`, `npm run lint`, `npm run format` clean.
-- With 3+ places: Edit List → drag the last place to the top (just
-  below My Location) → main screen order matches. Reload: kept.
-- Keyboard reorder works, with announcements (check with VoiceOver on
-  the Mac if possible).
-- Swipe a row left → Delete → gone. Short or vertical swipes don't
-  open it and don't break scrolling. A swipe doesn't navigate.
-- My Location: no handle, no swipe.
-- On the iPhone via the Netlify preview: dragging by the handle and
-  swiping both feel natural; scrolling the list still works.
-- Update AGENTS.md: dnd-kit (which packages), the swipe component, the
-  move rule.
+- With 3+ places, in the normal list (not Edit List):
+  - hold the last place → drag to the top (just below My Location) →
+    drop → the main screen order matches; reload: kept
+  - a quick tap still opens the card
+  - a swipe left still reveals Delete; a swipe doesn't lift the row
+  - scrolling the list by touch isn't slowed or blocked
+  - My Location can't be lifted, and nothing can be dropped above it
+  - after a drop, no navigation
+- Desktop: hold with the mouse → drag works; a quick click navigates; a
+  horizontal mouse drag still swipes.
+- Edit List: handles and keyboard reordering still work, with
+  announcements.
+- On the iPhone via the Netlify preview: no link preview or text
+  selection on long press, the page doesn't scroll while a row is
+  lifted, and the whole thing feels natural.
+- Update AGENTS.md: reordering by press and hold in the normal list;
+  Edit List stays the main (and accessible) way.
