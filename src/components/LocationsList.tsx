@@ -6,6 +6,8 @@ import {
   AutoScroller,
   Cursor,
   Feedback,
+  PointerActivationConstraints,
+  PointerSensor,
   PreventSelection,
   type Draggable,
   type DragEndEvent,
@@ -25,11 +27,27 @@ interface Props {
   onNothingToFocus?: () => void; // the last remove button went
 }
 
+// Normal mode: a place row lifts after being held still for 400 ms
+// (touch and mouse alike). Moving more than 5 px first cancels the lift,
+// leaving the movement to the swipe (horizontal) or the page (vertical).
+// Never from a button (the Delete button behind the row). No keyboard
+// sensor: Space and Enter on the row's link keep doing what links do.
+const HOLD_TO_LIFT = [
+  PointerSensor.configure({
+    activationConstraints: () => [
+      new PointerActivationConstraints.Delay({ value: 400, tolerance: 5 }),
+    ],
+    preventActivation: (event) =>
+      event.target instanceof Element &&
+      event.target.closest("button") !== null,
+  }),
+];
+
 // The locations list. My Location is always the first row. Places are
-// sortable rows (dnd-kit) in both modes. Normal mode: they can be swiped
-// left to delete. Edit mode: every place gets a remove button and a drag
-// handle instead (touch, mouse and keyboard, with screen reader
-// announcements).
+// sortable rows (dnd-kit) in both modes. Normal mode: press and hold a
+// row to drag it, or swipe it left to delete. Edit mode: every place gets
+// a remove button and a drag handle instead (touch, mouse and keyboard,
+// with screen reader announcements).
 export default function LocationsList({
   editing = false,
   onNothingToFocus,
@@ -38,6 +56,9 @@ export default function LocationsList({
   const places = locations.filter((l) => l.kind === "place");
   const listRef = useRef<HTMLUListElement>(null);
   const reducedMotion = usePrefersReducedMotion();
+  // After a drag, the click that may follow doesn't follow the row's
+  // link. Cleared on the next press or key.
+  const suppressClick = useRef(false);
 
   const plugins = useDragPlugins(places.length, reducedMotion, editing);
 
@@ -51,6 +72,13 @@ export default function LocationsList({
       if (buttons?.length) buttons[Math.min(index, buttons.length - 1)].focus();
       else onNothingToFocus?.();
     });
+  }
+
+  function onClickCapture(event: React.MouseEvent) {
+    if (!suppressClick.current) return;
+    suppressClick.current = false;
+    event.preventDefault();
+    event.stopPropagation();
   }
 
   function onDragEnd({ operation: { source }, canceled }: DragEndEvent) {
@@ -69,12 +97,24 @@ export default function LocationsList({
     ));
 
   return (
-    <DragDropProvider plugins={plugins} onDragEnd={onDragEnd}>
-      <ul ref={listRef} className={styles.LocationsList}>
+    <DragDropProvider
+      plugins={plugins}
+      onDragStart={() => (suppressClick.current = true)}
+      onDragEnd={onDragEnd}
+    >
+      <ul
+        ref={listRef}
+        className={styles.LocationsList}
+        onPointerDownCapture={() => (suppressClick.current = false)}
+        onKeyDownCapture={() => (suppressClick.current = false)}
+        onClickCapture={onClickCapture}
+      >
         {myLocationRow}
         {places.map((location, index) => (
           <SortablePlace
-            key={location.id}
+            // A fresh sortable per mode: dnd-kit binds a row's sensors
+            // when it mounts.
+            key={`${location.id}:${editing ? "edit" : "list"}`}
             location={location}
             index={index}
             editing={editing}
@@ -95,9 +135,10 @@ interface SortablePlaceProps {
   onRemove: () => void; // edit mode
 }
 
-// A sortable place row. Edit mode: dragged only by its handle, with a
-// remove button. Normal mode: a link that can be swiped left to delete;
-// not draggable yet (it still makes room when another row moves).
+// A sortable place row. Edit mode: dragged only by its handle (default
+// sensors: pointer and keyboard), with a remove button. Normal mode: the
+// whole row is dragged after a hold; it's a link that can also be swiped
+// left to delete.
 function SortablePlace({
   location,
   index,
@@ -109,7 +150,7 @@ function SortablePlace({
     id: location.id,
     index,
     data: { name: location.name },
-    disabled: editing ? false : { draggable: true },
+    sensors: editing ? undefined : HOLD_TO_LIFT,
     transition: reducedMotion ? null : undefined,
   });
 
@@ -129,6 +170,7 @@ function SortablePlace({
       ) : (
         <SwipeToDelete
           name={location.name}
+          disabled={isDragging}
           onDelete={() => removeLocation(location.id)}
         >
           <LocationRow location={location} />

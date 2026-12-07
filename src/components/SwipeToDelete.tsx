@@ -9,6 +9,7 @@ const START_DISTANCE = 10; // px before deciding: swipe or scroll
 
 interface Props {
   name: string; // for "Delete Tokyo"
+  disabled?: boolean; // while the row is being dragged: closes, no swipe
   onDelete: () => void;
   children: React.ReactNode; // the row (a link)
 }
@@ -20,10 +21,21 @@ let closeOpenRow: (() => void) | null = null;
 // events, no library). Releasing past half the button keeps it open;
 // there's no full-swipe delete. Vertical movement is left to the page
 // (touch-action: pan-y), and a swipe never follows the row's link.
-export default function SwipeToDelete({ name, onDelete, children }: Props) {
+export default function SwipeToDelete({
+  name,
+  disabled = false,
+  onDelete,
+  children,
+}: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
+  // Being disabled (a drag starts) closes the row.
+  const [wasDisabled, setWasDisabled] = useState(disabled);
+  if (disabled !== wasDisabled) {
+    setWasDisabled(disabled);
+    if (disabled) setOpen(false);
+  }
   const [dragOffset, setDragOffset] = useState<number | null>(null);
   const gesture = useRef<{
     id: number;
@@ -73,6 +85,10 @@ export default function SwipeToDelete({ name, onDelete, children }: Props) {
   function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
     const g = gesture.current;
     if (!g || g.id !== event.pointerId) return;
+    if (disabled) {
+      gesture.current = null; // a drag took over this gesture
+      return;
+    }
     const dx = event.clientX - g.x;
     const dy = event.clientY - g.y;
 
@@ -95,7 +111,7 @@ export default function SwipeToDelete({ name, onDelete, children }: Props) {
   function onPointerEnd(event: React.PointerEvent) {
     const g = gesture.current;
     gesture.current = null;
-    if (!g?.swiping || g.id !== event.pointerId) return;
+    if (disabled || !g?.swiping || g.id !== event.pointerId) return;
     const offset = Math.min(0, restingOffset + event.clientX - g.x);
     setOpen(offset < -BUTTON_WIDTH / 2);
     setDragOffset(null);

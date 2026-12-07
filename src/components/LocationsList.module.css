@@ -13,3 +13,23 @@
   z-index: 1;
   background: var(--color-backgroud-primary);
 }
+
+/* The row inside: lifted while dragged (slightly larger, with a shadow).
+   On the child, as dnd-kit positions the item itself. */
+.LocationsList__item > * {
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+
+.LocationsList__item[data-dragging] > * {
+  background: var(--color-backgroud-primary);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 25%);
+  transform: scale(1.03);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .LocationsList__item > * {
+    transition: none;
+  }
+}
