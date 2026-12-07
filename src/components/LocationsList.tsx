@@ -25,10 +25,11 @@ interface Props {
   onNothingToFocus?: () => void; // the last remove button went
 }
 
-// The locations list. My Location is always the first row. Places can be
-// swiped left to delete; in edit mode every place gets a remove button
-// and a drag handle instead (dnd-kit: touch, mouse and keyboard, with
-// screen reader announcements).
+// The locations list. My Location is always the first row. Places are
+// sortable rows (dnd-kit) in both modes. Normal mode: they can be swiped
+// left to delete. Edit mode: every place gets a remove button and a drag
+// handle instead (touch, mouse and keyboard, with screen reader
+// announcements).
 export default function LocationsList({
   editing = false,
   onNothingToFocus,
@@ -38,7 +39,7 @@ export default function LocationsList({
   const listRef = useRef<HTMLUListElement>(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  const plugins = useDragPlugins(places.length, reducedMotion);
+  const plugins = useDragPlugins(places.length, reducedMotion, editing);
 
   function remove(id: string, index: number) {
     if (!removeLocation(id)) return;
@@ -67,24 +68,6 @@ export default function LocationsList({
       </li>
     ));
 
-  if (!editing) {
-    return (
-      <ul ref={listRef} className={styles.LocationsList}>
-        {myLocationRow}
-        {places.map((location) => (
-          <li key={location.id} className={styles.LocationsList__item}>
-            <SwipeToDelete
-              name={location.name}
-              onDelete={() => removeLocation(location.id)}
-            >
-              <LocationRow location={location} />
-            </SwipeToDelete>
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
   return (
     <DragDropProvider plugins={plugins} onDragEnd={onDragEnd}>
       <ul ref={listRef} className={styles.LocationsList}>
@@ -94,6 +77,7 @@ export default function LocationsList({
             key={location.id}
             location={location}
             index={index}
+            editing={editing}
             reducedMotion={reducedMotion}
             onRemove={() => remove(location.id, index)}
           />
@@ -106,14 +90,18 @@ export default function LocationsList({
 interface SortablePlaceProps {
   location: Location;
   index: number; // among the places
+  editing: boolean;
   reducedMotion: boolean;
-  onRemove: () => void;
+  onRemove: () => void; // edit mode
 }
 
-// A place row in edit mode: sortable, dragged only by its handle.
+// A sortable place row. Edit mode: dragged only by its handle, with a
+// remove button. Normal mode: a link that can be swiped left to delete;
+// not draggable yet (it still makes room when another row moves).
 function SortablePlace({
   location,
   index,
+  editing,
   reducedMotion,
   onRemove,
 }: SortablePlaceProps) {
@@ -121,6 +109,7 @@ function SortablePlace({
     id: location.id,
     index,
     data: { name: location.name },
+    disabled: editing ? false : { draggable: true },
     transition: reducedMotion ? null : undefined,
   });
 
@@ -130,34 +119,54 @@ function SortablePlace({
       className={styles.LocationsList__item}
       data-dragging={isDragging || undefined}
     >
-      <LocationRow
-        location={location}
-        editing
-        onRemove={onRemove}
-        dragHandleRef={handleRef}
-      />
+      {editing ? (
+        <LocationRow
+          location={location}
+          editing
+          onRemove={onRemove}
+          dragHandleRef={handleRef}
+        />
+      ) : (
+        <SwipeToDelete
+          name={location.name}
+          onDelete={() => removeLocation(location.id)}
+        >
+          <LocationRow location={location} />
+        </SwipeToDelete>
+      )}
     </li>
   );
 }
 
 // dnd-kit's default plugins, with our announcements, and no drop
-// animation when the user asked for less motion.
-function useDragPlugins(placeCount: number, reducedMotion: boolean) {
+// animation when the user asked for less motion. Accessibility (button
+// role, instructions, announcements) only in edit mode: there the drag
+// handles are the keyboard way to reorder. In normal mode it would mark
+// each row around its link as a "sortable" button.
+function useDragPlugins(
+  placeCount: number,
+  reducedMotion: boolean,
+  editing: boolean,
+) {
   return useMemo(
     () => [
-      Accessibility.configure({
-        announcements: announcementsFor(placeCount),
-        screenReaderInstructions: {
-          draggable:
-            "To reorder, press space to pick up. Use the arrow keys to move, space to drop, or escape to cancel.",
-        },
-      }),
+      ...(editing
+        ? [
+            Accessibility.configure({
+              announcements: announcementsFor(placeCount),
+              screenReaderInstructions: {
+                draggable:
+                  "To reorder, press space to pick up. Use the arrow keys to move, space to drop, or escape to cancel.",
+              },
+            }),
+          ]
+        : []),
       AutoScroller,
       Cursor,
       Feedback.configure({ dropAnimation: reducedMotion ? null : undefined }),
       PreventSelection,
     ],
-    [placeCount, reducedMotion],
+    [placeCount, reducedMotion, editing],
   );
 }
 
