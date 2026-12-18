@@ -11,3 +11,8 @@
 .LocationCards::-webkit-scrollbar {
   display: none;
 }
+
+/* Room for the page dots under the sun times. */
+.LocationCards[data-dots] {
+  --card-bottom-inset: 2.75rem;
+}

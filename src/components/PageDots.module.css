@@ -1,0 +1,40 @@
+/* Fixed above the credit, like the ••• button at the top. */
+.PageDots {
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 1.75rem);
+  display: flex;
+  justify-content: center;
+}
+
+/* Narrower than 44px so a row of places fits; full height to tap. */
+.PageDots__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.35;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.PageDots__button[aria-current="true"] {
+  opacity: 1;
+}
+
+.PageDots__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.PageDots__arrow {
+  fill: currentColor;
+}
