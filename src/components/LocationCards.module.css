@@ -4,4 +4,15 @@
   height: 100svh;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  /* No scrollbar: the page dots show where you are. */
+  scrollbar-width: none;
+}
+
+.LocationCards::-webkit-scrollbar {
+  display: none;
+}
+
+/* Room for the page dots under the sun times. */
+.LocationCards[data-dots] {
+  --card-bottom-inset: 2.75rem;
 }
