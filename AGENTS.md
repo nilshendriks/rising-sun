@@ -88,6 +88,9 @@ timeZone }`)
   credit used on every screen with weather data; `MainScreen` is the
   main screen's `<main>`, marked `data-intro="skip"` after the intro;
   `Sun` is the sun behind the cards (main screen and the preview);
+  `PageDots` are the main screen's page dots (one per card, an arrow for
+  My Location, none with one card; the card in view comes from
+  `src/lib/activeCard.ts`);
   `MyLocationPrompt` is My Location's card without a position;
   `SwipeToDelete` (pointer events, no library) lets a place row be
   swiped left to a Delete button outside edit mode. Outside edit mode a
